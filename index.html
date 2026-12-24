@@ -1,5 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>رحلة التعلّم الذاتي</title>
+<meta name="description" content="خطة يومية لحفظ مفردات الإنجليزية: كلمات ومراجعة متباعدة واختبار أسبوعي. مجاني ودون تسجيل.">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap">
@@ -126,7 +128,7 @@ textarea{min-height:150px;resize:vertical}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.86rem;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:middle;margin-inline-end:4px}
 .wlist{display:flex;flex-direction:column}
-.witem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.witem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .witem .en{font-size:1.2rem;font-weight:700}
 .pill{font-size:.8rem;padding:3px 12px;border-radius:99px;font-weight:700;white-space:nowrap}
 .pill.new{background:var(--surface-2);color:var(--muted)}
@@ -347,6 +349,7 @@ function vToday(){
     <p class="small muted">موعدك اليومي ${esc(pr.anchor)} · ${esc(pr.time)}</p>
    </div></section>
   ${status}
+  <a class="banner" href="step/" style="color:inherit;text-decoration:none"><p><b>جديد: رحلة ستيب</b><br>تأسيس وتدريب معاً، والأسبوع الأول مجاني.</p><span class="btn primary">افتح الرحلة</span></a>
   <div><h2 style="margin-bottom:10px">مهام اليوم · ${m} دقيقة</h2>
   <div class="tasks">
    <div class="tile rev ${revDone?'done':''}"><div class="ic">${I.rev}</div><div><b>مراجعة</b> <span class="small muted">· ${mR} دقائق</span><p class="meta">${p.due.length?`${p.due.length} كلمة حان موعد مراجعتها`:'لا مراجعة مستحقة الآن'}</p></div>${p.due.length?`<button class="btn primary" data-act="review">راجع</button>`:tick}</div>
@@ -372,6 +375,12 @@ function vSession(){
      <button class="btn coral" style="width:calc(100% - 40px)" data-act="learned">حفظتها ${I.check}</button></div>
      <p class="small muted" style="text-align:center">ستعود إليك بعد يوم، ثم 3 أيام، ثم أسبوع.</p>`;
   }
+  if(q.kind==='test'&&w.m){
+    if(!q.opts){const R0=[...new Set([...S.words.map(x=>x.m),...SAMPLE.map(x=>x[1])])].filter(m=>m&&m!==w.m).sort(()=>Math.random()-.5).slice(0,3);q.opts=[w.m,...R0].sort(()=>Math.random()-.5)}
+    const pk=q.pick;
+    return`${head}<div class="card flash test"><div class="band"></div>${wordRow}<p class="muted">اختر المعنى الصحيح.</p>
+     <div style="width:calc(100% - 40px);display:flex;flex-direction:column;gap:10px">${q.opts.map(m=>`<button class="btn ${pk!=null&&m===w.m?'primary':pk===m?'danger':'line'}" data-act="pick" data-v="${esc(m)}" ${pk!=null?'disabled style="opacity:1"':''}>${esc(m)}</button>`).join('')}</div>
+     ${pk!=null?`<p><b>${pk===w.m?'إجابة صحيحة':`الصحيح: ${esc(w.m)}`}</b></p><button class="btn gold" style="width:calc(100% - 40px)" data-act="pnext">التالي</button>`:''}</div>`}
   return`${head}<div class="card flash ${q.kind}"><div class="band"></div>${wordRow}
    ${q.reveal?`<p class="meaning">${esc(w.m||'لم تكتب معنى لها بعد')}</p>${w.x?`<p class="en muted">${esc(w.x)}</p>`:''}
    <div class="grid2" style="width:calc(100% - 40px)"><button class="btn danger" data-act="grade" data-v="0">نسيتها</button><button class="btn primary" data-act="grade" data-v="1">عرفتها</button></div>`
@@ -396,7 +405,7 @@ function vWords(){
    <label for="add-in" class="small muted" style="font-weight:500">الكلمات<textarea id="add-in" dir="auto" placeholder="brave - شجاع&#10;journey&#10;improve"></textarea></label>
    <button class="btn primary" data-act="addwords">أضف إلى رحلتي</button></div>
   <div class="card"><label for="f-in">ابحث في كلماتك<input id="f-in" value="${esc(FILTER)}" dir="auto" placeholder="كلمة أو معنى"></label>
-   <div class="wlist">${list.slice(0,300).map(w=>`<div class="witem"><span class="en">${esc(w.w)}</span><span>${esc(w.m)||'<span class="muted small">بلا معنى بعد</span>'}</span><span class="pill ${w.s}">${L[w.s]}</span></div>`).join('')||'<p class="muted">لا كلمات بعد. أضف قائمتك الأولى بالأعلى.</p>'}</div>
+   <div class="wlist">${list.slice(0,300).map(w=>`<div class="witem"><span class="en">${esc(w.w)}</span><span>${esc(w.m)||'<span class="muted small">بلا معنى بعد</span>'}</span><span class="pill ${w.s}">${L[w.s]}</span><button class="btn ghost small" style="min-height:44px;padding:4px 10px" data-act="editm" data-v="${w.id}" aria-label="عدّل معنى ${esc(w.w)}">عدّل</button></div>`).join('')||'<p class="muted">لا كلمات بعد. أضف قائمتك الأولى بالأعلى.</p>'}</div>
    ${list.length>300?'<p class="small muted">تظهر أول 300 كلمة. استخدم البحث للوصول إلى غيرها.</p>':''}</div>`;
 }
 
@@ -442,7 +451,7 @@ function vSettings(){
   <div class="card"><h2>التذكير</h2>
    <div class="grid2"><label for="s-time">الوقت<input id="s-time" type="time" value="${esc(pr.time)}"></label><label for="s-anchor">اربطه بعادة<input id="s-anchor" value="${esc(pr.anchor)}" placeholder="بعد صلاة العصر"></label></div>
    <label for="s-wit">شاهد رحلتك (ولي أمر أو صديق)<input id="s-wit" value="${esc(pr.witness||'')}"></label>
-   <p class="note small">إشعارات التذكير تأتي مع نسخة التطبيق. في الموقع الآن: اضبط منبهاً متكرراً في جوالك باسم «وقت الإنجليزية».</p>
+   <p class="small muted">احفظ الإعدادات أولاً، ثم أضف موعدك إلى تقويم جوالك لينبهك في أيام تعلّمك.</p><div class="row"><button class="btn line" data-act="gcal">تقويم جوجل</button><button class="btn line" data-act="ics">تقويم آيفون</button></div>
   </div>
   <div class="card"><h2>إيقاع الأسبوع</h2><p class="small muted">نشاط كل يوم، ورابط المصدر الذي تحبه (اختياري).</p>
    ${S.rhythm.map((r,i)=>`<details ${i===new Date().getDay()?'open':''}><summary>${DAYS[i]}</summary><div style="display:flex;flex-direction:column;gap:8px;padding-top:8px"><label for="r-a-${i}" class="small">النشاط<input id="r-a-${i}" value="${esc(r.a)}"></label><label for="r-l-${i}" class="small">الرابط<input id="r-l-${i}" dir="ltr" value="${esc(r.l)}" placeholder="https://"></label></div></details>`).join('')}
@@ -450,7 +459,7 @@ function vSettings(){
   <button class="btn primary wide" data-act="savesettings">احفظ الإعدادات</button>
   <div class="card"><h2>نسخة احتياطية</h2><p class="small muted">بياناتك محفوظة في هذا المتصفح فقط. انسخ النسخة الاحتياطية واحفظها في ملاحظاتك، والصقها هنا لاستعادة رحلتك على جهاز آخر.</p>
    <label for="bk" class="small muted" style="font-weight:500">النسخة<textarea id="bk" dir="ltr" rows="4" placeholder="الصق نسختك هنا للاستعادة"></textarea></label>
-   <div class="row"><button class="btn line" data-act="export">اعرض نسختي وانسخها</button><button class="btn line" data-act="import">استعد من النص</button></div></div>
+   <div class="row"><button class="btn line" data-act="export">اعرض نسختي وانسخها</button><button class="btn line" data-act="import">استعد من النص</button><button class="btn line" data-act="bkfile">احفظ ملفاً</button><label class="btn line" for="bkf" style="flex-direction:row">استعد من ملف<input type="file" id="bkf" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></label></div></div>
   <div class="card"><h2>رحلة جديدة</h2><p class="small muted">ابدأ من الصفر بقالب جديد وكلمات جديدة.</p>
    ${CONFIRM?`<div class="confirm"><b>ستُحذف رحلتك الحالية وكل كلماتها. هل أنت متأكد؟</b><div class="row"><button class="btn danger" data-act="reset">نعم، ابدأ من جديد</button><button class="btn line" data-act="noconfirm">تراجع</button></div></div>`:`<button class="btn danger" data-act="askreset">ابدأ رحلة جديدة</button>`}</div>`;
 }
@@ -469,8 +478,8 @@ function vSetup(){
    <label for="u-wit">شاهد رحلتك (اختياري)<input id="u-wit" value="${esc(s.witness)}" placeholder="ولي أمرك أو صديقك"></label></div>
   <div class="card"><h2><span class="step-n">٤</span>كلماتك</h2><p class="small muted">الصق كلماتك من كتابك أو أي قائمة، كلمة في كل سطر. أضف المعنى بعد شرطة إن أردت، أو اتركه لتكتبه بيدك وأنت تتعلّم.</p>
    <label for="u-words" class="small muted" style="font-weight:500">قائمة الكلمات<textarea id="u-words" dir="auto" rows="8" placeholder="brave - شجاع&#10;journey&#10;improve">${esc(s.words)}</textarea></label>
-   <button class="btn line" data-act="sample">جرّب بقائمة مثال (60 كلمة)</button>
-   <p class="small muted">تستطيع إضافة كلمات أخرى في أي وقت من «كلماتي».</p></div>
+   <button class="btn line" data-act="sample">استخدم قائمة جاهزة (${SAMPLE.length} كلمة بمعانيها)</button>
+   <p class="small muted">إن تركت القائمة فارغة بدأنا لك بالقائمة الجاهزة. وتستطيع إضافة كلمات أخرى في أي وقت من «كلماتي».</p></div>
   <button class="btn coral wide" data-act="startjourney">ابدأ رحلتي</button>`;
 }
 
@@ -505,6 +514,7 @@ function render(){
   if(TAB==='setup')setupCalc();
   const mi=document.getElementById('m-in');if(mi&&!mi.value)mi.focus({preventScroll:true});
 }
+const norm=x=>String(x).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').trim();
 function val(id){const e=document.getElementById(id);return e?e.value:''}
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
 function say(w){try{if(!('speechSynthesis' in window))throw 0;const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('النطق غير متاح في هذا المتصفح')}}
@@ -513,6 +523,11 @@ function parseWords(text){const out=[],seen=new Set(S.words.map(w=>w.w.toLowerCa
     const m=line.match(/^(.+?)\s*(?:\t|\s[-–—]\s|[,،=|:])\s*(.*)$/);let w=(m?m[1]:line).trim(),mean=(m?m[2]:'').trim();
     w=w.replace(/^\d+[.)\-\s]+/,'').trim();if(!w||seen.has(w.toLowerCase()))return;seen.add(w.toLowerCase());out.push([w,mean])});return out}
 function startQ(kind,ids,extra){if(!ids.length){toast('لا كلمات هنا الآن');return}Q={kind,ids,i:0,known:0,missed:0,reveal:false,draft:'',...extra};window.scrollTo(0,0);render()}
+function dl(n,t,ty){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty+';charset=utf-8'}));a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function calTimes(){const p=S.profile,[h,m]=(p.time||'16:30').split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
+  for(let i=0;i<8&&(d<new Date()||!p.days.includes(d.getDay()));i++)d.setDate(d.getDate()+1);
+  const f=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`,end=Math.max(1,Math.ceil(p.weeks*p.days.length));
+  return{a:f(d),b:f(new Date(+d+p.minutes*6e4)),r:'RRULE:FREQ=WEEKLY;COUNT='+end+';BYDAY='+[...p.days].sort().map(i=>['SU','MO','TU','WE','TH','FR','SA'][i]).join(',')}}
 function copyText(id){const e=document.getElementById(id);const t=e.value;
   const ok=()=>toast('نُسخ');const fb=()=>{e.removeAttribute('readonly');e.focus();e.select();toast('النص محدّد، انسخه يدوياً')};
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}}
@@ -527,11 +542,11 @@ document.addEventListener('click',ev=>{
   case'day':{const g=b.dataset.g,i=+v;const arr=g==='u-days'?SETUP.days:(S._days=S._days||[...S.profile.days]);
     const k=arr.indexOf(i);if(k>=0){if(arr.length>1)arr.splice(k,1)}else arr.push(i);arr.sort();b.setAttribute('aria-pressed',arr.includes(i));
     if(g==='u-days')setupCalc();return}
-  case'sample':{const ta=document.getElementById('u-words');ta.value=SAMPLE.map(x=>x[0]).join('\n');toast('أضيفت 60 كلمة مثال');return}
+  case'sample':{const ta=document.getElementById('u-words');ta.value=SAMPLE.map(x=>x[0]+' - '+x[1]).join('\n');toast(`أضيفت ${SAMPLE.length} كلمة بمعانيها`);return}
   case'startjourney':{const s=grabSetup();if(!s.name.trim()){toast('اكتب اسمك أولاً');document.getElementById('u-name').focus();return}
     const n=fresh({name:s.name.trim(),start:t,goal:Math.max(10,+s.goal||100),weeks:Math.max(1,+s.weeks||10),minutes:Math.max(5,+s.minutes||30),days:[...SETUP.days],time:s.time||'16:30',anchor:s.anchor||'',witness:s.witness||'',mode:'extend',testDay:SETUP.days.includes(4)?4:SETUP.days[SETUP.days.length-1]});
-    const old=S;S=n;const list=parseWords(s.words);S.words=list.map(([w,m])=>mkWord(S,w,m));if(!S.words.length){S=old;toast('أضف كلمة واحدة على الأقل');return}
-    save();TAB='today';SETUP=null;toast(`بدأت رحلتك مع ${S.words.length} كلمة`);window.scrollTo(0,0);break}
+    const old=S;S=n;let list=parseWords(s.words);if(!s.words.trim())list=SAMPLE.map(x=>[...x]);S.words=list.map(([w,m])=>mkWord(S,w,m));if(!S.words.length){S=old;toast('أضف كلمة واحدة على الأقل');return}
+    save();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}TAB='today';SETUP=null;toast(`بدأت رحلتك مع ${S.words.length} كلمة`);window.scrollTo(0,0);break}
   case'mode':S.profile.mode=v;save();break;
   case'rescue':S.rescue=t;save();break;
   case'review':startQ('review',plan().due.sort((x,y)=>(x.due>y.due?1:-1)).map(w=>w.id));return;
@@ -540,10 +555,14 @@ document.addEventListener('click',ev=>{
   case'test':{const wk=Math.min(plan().week,S.profile.weeks);let ws=weekWords(wk);if(!ws.length)ws=weekWords(wk-1);startQ('test',ws.map(w=>w.id),{week:wk});return}
   case'activity':{S.log[t]=S.log[t]||{n:0,r:0,a:0};S.log[t].a=S.log[t].a?0:1;save();break}
   case'say':say(v);return;
+  case'editm':{const w=S.words.find(z=>z.id===+v),m=w&&prompt('المعنى الصحيح لكلمة '+w.w,w.m);if(!m||!m.trim())return;w.m=m.trim();save();const y=scrollY;render();scrollTo(0,y);toast('حُفظ المعنى');return}
+  case'pick':{if(Q.pick!=null)return;Q.pick=v;break}
   case'reveal':if(Q){Q.draft=val('m-in');Q.reveal=true;const xi=document.getElementById('x-in');if(xi){const w=S.words.find(z=>z.id===Q.ids[Q.i]);w.x=xi.value}}break;
   case'learned':{const w=S.words.find(z=>z.id===Q.ids[Q.i]),m=val('m-in').trim();if(!m){toast('اكتب المعنى بيدك أولاً');document.getElementById('m-in').focus();return}
-    w.m=m;w.x=val('x-in').trim();w.s='learning';w.st=0;w.on=t;w.due=add(t,1);bump('n');save();Q.i++;Q.reveal=false;Q.draft='';break}
-  case'grade':{const w=S.words.find(z=>z.id===Q.ids[Q.i]),ok=v==='1';
+    if(w.m&&!Q.reveal&&norm(m)!==norm(w.m)){Q.draft=m;w.x=val('x-in').trim();Q.reveal=true;toast('قارن ما كتبته بالمعنى المحفوظ، ثم اضغط حفظتها');break}
+    if(!w.m)w.m=m;w.x=val('x-in').trim();w.s='learning';w.st=0;w.on=t;w.due=add(t,1);bump('n');save();Q.i++;Q.reveal=false;Q.draft='';break}
+  case'pnext':{const w=S.words.find(z=>z.id===Q.ids[Q.i]);b.dataset.v=Q.pick===w.m?'1':'0';Q.pick=null;Q.opts=null;Q.fromPick=b.dataset.v}
+  case'grade':{const w=S.words.find(z=>z.id===Q.ids[Q.i]),ok=(a==='pnext'?Q.fromPick:v)==='1';
     if(Q.kind==='review'){if(ok){w.st++;if(w.st>=INTERVALS.length){w.s='mastered';w.due=null}else w.due=add(t,INTERVALS[w.st])}else{w.st=0;w.lp++;w.due=add(t,1);if(w.s==='mastered')w.s='learning'}bump('r')}
     else{if(!ok){w.st=0;w.lp++;w.s='learning';w.due=add(t,1)}}
     ok?Q.known++:Q.missed++;Q.i++;Q.reveal=false;
@@ -557,6 +576,9 @@ document.addEventListener('click',ev=>{
     S.rhythm=S.rhythm.map((r,i)=>({a:val('r-a-'+i)||r.a,l:val('r-l-'+i).trim()}));save();toast('حُفظت الإعدادات');break}
   case'export':{const e=document.getElementById('bk');e.value=JSON.stringify(S);copyText('bk');return}
   case'import':{try{const n=JSON.parse(val('bk'));if(!n.profile||!Array.isArray(n.words))throw 0;S=n;save();toast('استُعيدت رحلتك');TAB='today'}catch(x){toast('النص غير صالح. الصق النسخة كاملة')}break}
+  case'gcal':{const c=calTimes();window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('وقت الإنجليزية')+`&dates=${c.a}/${c.b}&recur=${c.r}&details=`+encodeURIComponent('https://rihla.ahmedchoices.com/'),'_blank','noopener');return}
+  case'ics':{const c=calTimes();dl('rihla.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ahmedchoices//rihla//AR','BEGIN:VEVENT','UID:rihla-'+Date.now()+'@ahmedchoices.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+c.a,'DTEND:'+c.b,c.r,'SUMMARY:وقت الإنجليزية','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:وقت الإنجليزية','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar');return}
+  case'bkfile':dl('rihla-backup.json',JSON.stringify(S),'application/json');return;
   case'askreset':CONFIRM=true;break;
   case'noconfirm':CONFIRM=false;break;
   case'reset':CONFIRM=false;SETUP={name:'',tpl:'t1000',goal:1000,weeks:20,minutes:30,days:[0,1,2,3,4],time:'16:30',anchor:'بعد صلاة العصر',witness:'',words:''};TAB='setup';window.scrollTo(0,0);break;
@@ -565,6 +587,7 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('input',ev=>{if(ev.target.id==='f-in'){FILTER=ev.target.value;const pos=ev.target.selectionStart;render();const f=document.getElementById('f-in');f.focus();try{f.setSelectionRange(pos,pos)}catch(e){}}
   if(['u-goal','u-weeks'].includes(ev.target.id))setupCalc()});
+document.addEventListener('change',async ev=>{if(ev.target.id!=='bkf'||!ev.target.files[0])return;try{const n=JSON.parse(await ev.target.files[0].text());if(!n.profile||!Array.isArray(n.words))throw 0;S=n;save();toast('استُعيدت رحلتك');TAB='today';render()}catch(x){toast('هذا الملف ليس نسخة من الرحلة')}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&Q&&Q.kind==='learn'&&ev.target.id==='m-in'){ev.preventDefault();document.querySelector('[data-act="learned"]').click()}});
 function grabSetup(){return{name:val('u-name'),goal:val('u-goal'),weeks:val('u-weeks'),minutes:val('u-min'),time:val('u-time'),anchor:val('u-anchor'),witness:val('u-wit'),words:val('u-words'),days:SETUP.days}}
 render();
