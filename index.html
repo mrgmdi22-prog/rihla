@@ -107,6 +107,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--g);outline:0}textarea
 .w{font-size:clamp(2.2rem,11vw,3.1rem);font-weight:800;line-height:1.3;direction:ltr;overflow-wrap:anywhere}.mean{font-size:1.9rem;font-weight:800;color:var(--g);line-height:1.5}
 .lw{background:var(--or2);border-radius:28px;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .sr{display:flex;align-items:center;justify-content:center;gap:10px}.tt{width:52px;height:52px;border-radius:50%;background:#fff;font-size:1.7rem;line-height:1;display:grid;place-items:center;flex:none;box-shadow:0 1px 3px rgba(29,58,49,.14)}.tt:active{transform:scale(.94)}
+.acc{display:inline-flex;background:#fff;border-radius:99px;padding:3px;box-shadow:0 1px 3px rgba(29,58,49,.14);flex:none;direction:ltr}.acc button{min-width:42px;height:46px;border-radius:99px;font-weight:800;font-size:.95rem;color:var(--mut)}.acc [aria-pressed=true]{background:var(--g);color:#fff}
 .exb .snd,.exb .tt{background:var(--g2)}
 .snd{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 20px;border-radius:99px;background:#fff;color:var(--g);font-weight:800}.snd svg{width:24px;height:24px}
 .opt{min-height:62px;padding:8px 18px;font-size:1.1rem;width:100%}.opt.r{background:var(--g2);border-color:var(--g);color:var(--g)}.opt.x{background:var(--bad2);border-color:var(--bad);color:var(--bad)}
@@ -241,6 +242,8 @@ const pickN=(a,n)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Ma
 const pool=()=>{const o=new Map();for(const x of S.words)if(x.m)o.set(x.w.toLowerCase(),[x.w,x.m]);for(const x of PACK)if(!o.has(x[0]))o.set(x[0],x);return[...o.values()]};
 function options(w,k){const out=[];for(const x of pickN(pool(),1e4)){if(x[0].toLowerCase()===w.w.toLowerCase()||clash(x[1],w.m)||out.some(o=>clash(o[1],x[1])))continue;out.push(x);if(out.length===3)break}return pickN([[w.w,w.m],...out],4).map(x=>x[k])}
 const modeOf=w=>{if(!w.m)return'hear';if(Q.again?.includes(w.id)&&Q.i>=Q.n0)return'mean';const e=cloze(w);return['mean',e?'gap':'word','hear','recall',e?'gapw':'recall'][Math.min(4,w.st)]};
+/* الإملاء البريطاني مقبول أيضاً */
+const GB={color:'colour',favorite:'favourite',favor:'favour',defense:'defence',meter:'metre',tire:'tyre',organization:'organisation',neighbor:'neighbour',behavior:'behaviour',center:'centre',theater:'theatre',program:'programme',labor:'labour',honor:'honour',gray:'grey',recognize:'recognise',realize:'realise',organize:'organise'};
 const eng=x=>String(x).toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
 function dist(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
 const $=i=>document.getElementById(i),val=i=>{const e=$(i);return e?e.value:''};
@@ -288,8 +291,13 @@ const bar=(t,extra='')=>`<header class="bar"><h1>${t}</h1>${extra}</header>`;
 const subbar=t=>`<header class="bar sub"><button class="ib" ${A('back')} aria-label="رجوع">${I.back}</button><h1>${t}</h1></header>`;
 const step=(id,l,v,by,min)=>`<div class="stp"><label for="${id}">${l}</label><button type="button" ${A('stp',id)} data-d="${by}" aria-label="زد ${l}">+</button><input id="${id}" type="number" inputmode="numeric" min="${min}" value="${v}"><button type="button" ${A('stp',id)} data-d="-${by}" aria-label="أنقص ${l}">−</button></div>`;
 const dayBtns=(sel,g)=>`<div class="days" role="group" aria-label="أيام التعلّم">${DAYS.map((d,i)=>`<button type="button" ${A('day',i)} data-g="${g}" aria-pressed="${sel.includes(i)}">${d}</button>`).join('')}</div>`;
+/* اللهجة: أمريكية أو بريطانية، وتشترك فيها رحلة ستيب */
+const AK='rihla-accent';let ACC='US';try{if(localStorage.getItem(AK)==='UK')ACC='UK'}catch(e){}
+const acc=t=>`<span class="acc" role="group" aria-label="لهجة النطق">${[['US','أمريكي'],['UK','بريطاني']].map(([k,n])=>`<button type="button" ${A('acc',k)} data-t="${esc(t)}" aria-pressed="${ACC===k}" aria-label="نطق ${n}">${k}</button>`).join('')}</span>`;
+function setAcc(k){ACC=k;try{localStorage.setItem(AK,k)}catch(e){}document.querySelectorAll('.acc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k));
+  const v=window.speechSynthesis?speechSynthesis.getVoices():[],l=k==='UK'?'en-gb':'en-us';if(v.length&&!v.some(x=>x.lang.replace('_','-').toLowerCase().startsWith(l)))toast(`الصوت ${k==='UK'?'البريطاني':'الأمريكي'} غير متوفر في جهازك، فقد لا يتغيّر النطق`)}
 /* السلحفاة: قراءة بطيئة للمبتدئ */
-const tt=t=>`<button type="button" class="tt" ${A('slow',t)} aria-label="اسمعها ببطء" title="قراءة بطيئة">🐢</button>`,sr=(b,t)=>`<div class="sr">${b}${tt(t)}</div>`;
+const tt=t=>`<button type="button" class="tt" ${A('slow',t)} aria-label="اسمعها ببطء" title="قراءة بطيئة">🐢</button>`,sr=(b,t,a=1)=>`<div class="sr">${b}${tt(t)}${a?acc(t):''}</div>`;
 const seg=(act,cur,o)=>`<div class="seg" role="group">${o.map(([k,l])=>`<button ${A(act,k)} aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
 
 /* ===== اليوم ===== */
@@ -380,7 +388,7 @@ const SUBS={
 function vSession(){
   const q=Q,w=S.words.find(x=>x.id===q.ids[q.i]),head=`<div class="sh"><button class="ib" ${A('exit')} aria-label="إنهاء">${I.x}</button><div class="pg"><i style="width:${Math.max(4,q.i/q.ids.length*100)}%"></i></div><b>${q.i+1}/${q.ids.length}</b></div>`;
   const snd=sr(`<button class="snd" ${A('say',w.w)}>${I.snd}اسمع</button>`,w.w);
-  if(q.kind==='learn'){const ex=exOf(w),box=ex?`<div class="exb"><p class="en" style="font-weight:700;font-size:1.15rem">${esc(ex)}</p>${sr(`<button class="snd" ${A('say',ex)}>${I.snd}اسمع المثال</button>`,ex)}</div>`:'';
+  if(q.kind==='learn'){const ex=exOf(w),box=ex?`<div class="exb"><p class="en" style="font-weight:700;font-size:1.15rem">${esc(ex)}</p>${sr(`<button class="snd" ${A('say',ex)}>${I.snd}اسمع المثال</button>`,ex,0)}</div>`:'';
     if(w.m&&!q.write)return`<div class="ses">${head}<div class="sb"><p class="c m"><b>1. اقرأ واسمع</b></p><div class="lw" style="padding-block:30px"><div class="w">${esc(w.w)}</div><div class="mean">${esc(w.m)}</div>${snd}</div>${box}</div><div class="sf"><button class="b" ${A('towrite')}>التالي: اكتب معناها</button><button class="b l" ${A('known')}>أعرفها من قبل</button></div></div>`;
     return`<div class="ses">${head}<div class="sb"><p class="c m"><b>${w.m?'2. اكتب المعنى':'اكتب معناها'}</b></p><div class="lw"><div class="w">${esc(w.w)}</div>${snd}</div>
     <input id="m-in" autocomplete="off" enterkeyhint="done" value="${esc(q.draft??'')}" placeholder="المعنى بالعربية" aria-label="المعنى بالعربية" ${q.reveal?'readonly':''}>
@@ -392,7 +400,7 @@ function vSession(){
   const right=md==='mean'?w.m:w.w,ttl={mean:'ما معناها؟',word:'اختر الكلمة',gap:'أكمل الجملة',hear:'اسمع واكتب',recall:'اكتبها بالإنجليزية',gapw:'اكتب الكلمة الناقصة'}[md];
   const hint=[...w.w].map((x,i)=>i&&/[a-z]/i.test(x)?'_':x).join(' ');
   const top=md==='mean'?`<div class="w">${esc(w.w)}</div>${snd}`:md==='hear'?`${sr(`<button class="big" ${A('say',w.w)} aria-label="اسمع الكلمة">${I.snd}</button>`,w.w)}${w.m?`<div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:''}`:md==='gap'||md==='gapw'?`<div class="sen">${gap(e,w.w)}</div><div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:`<div class="mean">${esc(w.m)}</div>${md==='recall'?`<div class="hint" aria-label="تبدأ بحرف ${esc(w.w[0])}، وعدد حروفها ${w.w.length}">${esc(hint)}</div>`:''}`;
-  const ex=e||exOf(w),fb=dn?`<div class="fb ${q.ok?'':'no'}" role="status"><b>${q.ok?'إجابة صحيحة':'الصحيح:'}</b>${md==='mean'&&q.ok?'':`<p><b class="en" style="font-size:1.25rem">${esc(w.w)}</b> · ${esc(w.m)}</p>`}${ex?`<p class="en">${esc(ex)}</p>`:''}${md==='mean'?'':`${sr(`<button class="snd" ${A('say',ex||w.w)}>${I.snd}اسمع</button>`,ex||w.w)}`}</div>`:'';
+  const ex=e||exOf(w),fb=dn?`<div class="fb ${q.ok?'':'no'}" role="status"><b>${q.ok?'إجابة صحيحة':'الصحيح:'}</b>${md==='mean'&&q.ok?'':`<p><b class="en" style="font-size:1.25rem">${esc(w.w)}</b> · ${esc(w.m)}</p>`}${ex?`<p class="en">${esc(ex)}</p>`:''}${md==='mean'?'':`${sr(`<button class="snd" ${A('say',ex||w.w)}>${I.snd}اسمع</button>`,ex||w.w,0)}`}</div>`:'';
   return`<div class="ses">${head}<div class="sb"><p class="c m"><b>${ttl}</b></p><div class="lw" style="background:var(--${isT?'sun2':'sky2'})">${top}</div>
    ${typed?`<input id="a-in" dir="ltr" lang="en" style="text-align:center;font-size:1.4rem;font-weight:700;min-height:64px" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${esc(q.draft||'')}" aria-label="اكتب الكلمة بالإنجليزية" ${dn?'readonly':''}>${q.near&&!dn?`<p class="c" role="status" style="color:var(--or)"><b>قريبة جداً. راجع حروفها وحاول مرة أخرى.</b></p>`:''}`
     :q.opts.map(m=>`<button class="opt ${md==='mean'?'':'en'} ${dn?m===right?'r':m===q.pick?'x':'':''}" ${dn?'disabled':''} ${A('pick',m)}>${esc(m)}</button>`).join('')}${fb}</div>
@@ -441,7 +449,7 @@ function render(){
 }
 function center(){const e=$('now');if(e)$('view').scrollTop=Math.max(0,e.offsetTop-160)}
 function toast(t){const e=$('toast');(dlg.open?dlg:document.body).appendChild(e);e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2400)}
-function say(w,k=.85){try{if(!('speechSynthesis' in window))throw 0;const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=k;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('النطق غير متاح في هذا المتصفح')}}
+function say(w,k=.85){try{if(!('speechSynthesis' in window))throw 0;const u=new SpeechSynthesisUtterance(w);u.lang=ACC==='UK'?'en-GB':'en-US';u.rate=k;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('النطق غير متاح في هذا المتصفح')}}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('fx'),x=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight,R=rng(Date.now()%9999),C=['#FFC63D','#2F9A5C','#F08A3C','#58B4D1','#fff'];
   const ps=Array.from({length:90},()=>({x:W/2,y:H*.4,a:(R()-.5)*13,b:-R()*12-4,s:6+R()*6,r:R()*6,c:C[Math.floor(R()*5)]}));let f=0;(function k(){x.clearRect(0,0,W,H);if(++f>120)return;ps.forEach(p=>{p.b+=.35;p.x+=p.a;p.y+=p.b;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});requestAnimationFrame(k)})()}
 function parseWords(text){const out=[],seen=new Set(S.words.map(w=>w.w.toLowerCase()));
@@ -476,7 +484,7 @@ const ACT={
  saveword(){const w=S.words.find(z=>z.id===SH.id);w.m=val('e-m').trim()||w.m;w.x=val('e-x').trim();save();dlg.close();toast('حُفظت')},
  addwords(){const l=parseWords(val('add-in'));if(!l.length){toast('لا كلمات جديدة في النص');return 1}l.forEach(([w,m])=>S.words.push(mkWord(S,w,m)));save();dlg.close();toast(`أضيفت ${nW(l.length)}`)},
  addpack(){const k=topUp(50);save();dlg.close();toast(k?`أضيفت ${nW(k)} بمعانيها`:'أضفت القائمة الجاهزة كلها')},
- say(v){say(v);return 1},slow(v){say(v,.5);return 1},
+ say(v){say(v);return 1},slow(v){say(v,.5);return 1},acc(k,b){setAcc(k);say(b.dataset.t);return 1},
  reveal(){Q.draft=val('m-in');Q.reveal=true},towrite(){Q.write=1;ANIM='next'},
  known(){const t=TODAY(),w=S.words.find(z=>z.id===Q.ids[Q.i]),wait=S.words.filter(z=>z.k).length;w.s='learning';w.st=3;w.k=1;w.on=null;w.due=add(t,3+Math.floor(wait/10));bump('r');save();
   Q.skip=(Q.skip||0)+1;Q.ids.splice(Q.i,1);const nx=S.words.find(z=>z.s==='new'&&!Q.ids.includes(z.id));if(nx)Q.ids.push(nx.id);ANIM='next';if(Q.skip===1)toast('جئناك بغيرها، وسنسألك عنها لاحقاً')},
@@ -485,7 +493,7 @@ const ACT={
   if(!w.m)w.m=m;w.s='learning';w.st=0;w.on=t;w.due=add(t,1);bump('n');save();Q.i++;Q.reveal=false;Q.write=0;Q.draft='';ANIM='next'},
  pick(v){if(Q.ok!=null)return 1;const w=S.words.find(z=>z.id===Q.ids[Q.i]);Q.pick=v;Q.ok=v===(Q.md==='mean'?w.m:w.w)},
  check(){const w=S.words.find(z=>z.id===Q.ids[Q.i]),a=eng(val('a-in')),b=eng(w.w);if(!a){toast('اكتب الكلمة أولاً');$('a-in').focus();return 1}
-  Q.draft=val('a-in').trim();if(a===b)Q.ok=true;else if(!Q.near&&b.length>3&&dist(a,b)===1)Q.near=1;else Q.ok=false},
+  Q.draft=val('a-in').trim();if(a===b||a===GB[b])Q.ok=true;else if(!Q.near&&b.length>3&&dist(a,b)===1)Q.near=1;else Q.ok=false},
  giveup(){if($('a-in'))Q.draft=val('a-in');Q.ok=false},pnext(){grade(Q.ok)},
  setup(){dlg.open&&dlg.close();SUB=null;OB={step:0,re:1,...newOB()}},obcancel(){OB=null;ANIM='back'},trydemo(){OB=null;S=demo();TAB='today'},obback(){goBack();return 1},
  tpl(v){grab();const x=TEMPLATES.find(z=>z.id===v);Object.assign(OB,{tpl:v,goal:x.goal,weeks:x.weeks,minutes:x.minutes,src:v==='school'?'mine':'ready'})},edit(){grab();OB.ed=1},src(v){grab();OB.src=v},

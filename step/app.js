@@ -15,13 +15,19 @@ const on=(sel,f)=>app.querySelectorAll(sel).forEach(b=>b.addEventListener('click
 
 /* ---------- الصوت ---------- */
 const synth=window.speechSynthesis;let vs=[];const lv=()=>{if(synth)vs=synth.getVoices().filter(v=>/^en/i.test(v.lang))};lv();if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',lv);
+/* اللهجة: أمريكية أو بريطانية، وتشترك فيها رحلة الكلمات */
+const AK='rihla-accent';let ACC='US';try{if(localStorage.getItem(AK)==='UK')ACC='UK'}catch(e){}
+const inAcc=()=>{const l=ACC==='UK'?'en-gb':'en-us';return vs.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l))};
+const acc=t=>`<span class="acc" role="group" aria-label="لهجة النطق">${[['US','أمريكي'],['UK','بريطاني']].map(([k,n])=>`<button type="button" data-acc="${k}" data-t="${esc(t||'')}" aria-pressed="${ACC===k}" aria-label="نطق ${n}">${k}</button>`).join('')}</span>`;
+app.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)return;ACC=b.dataset.acc;try{localStorage.setItem(AK,ACC)}catch(x){}app.querySelectorAll('[data-acc]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.acc===ACC));
+  lv();if(vs.length&&!inAcc().length)toast(`الصوت ${ACC==='UK'?'البريطاني':'الأمريكي'} غير متوفر في جهازك، فقد لا يتغيّر النطق`);if(b.dataset.t)speak([['F',b.dataset.t]],.85);else stop()});
 let run=0;function stop(){run++;if(synth)synth.cancel()}
 function speak(lines,rate,end){
   if(!synth||!window.SpeechSynthesisUtterance){toast('الصوت غير متاح في هذا المتصفح');end&&end(false);return}
   stop();const id=run;lv();
-  const f=vs.find(v=>/female|samantha|zira|aria|jenny|karen/i.test(v.name))||vs[0],m=vs.find(v=>/\bmale|daniel|david|guy|alex|fred|aaron/i.test(v.name)&&v!==f)||vs.find(v=>v!==f)||vs[0];
+  const V=inAcc(),L=ACC==='UK'?'en-GB':'en-US',f=V.find(v=>/female|samantha|zira|aria|jenny|karen/i.test(v.name))||V[0],m=V.find(v=>/\bmale|daniel|david|guy|alex|fred|aaron/i.test(v.name)&&v!==f)||V.find(v=>v!==f)||V[0];
   let i=0;(function nx(){if(id!==run)return;if(i>=lines.length){end&&end(true);return}
-    const [w,t]=lines[i++],u=new SpeechSynthesisUtterance(t),v=w==='M'?m:f;if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+    const [w,t]=lines[i++],u=new SpeechSynthesisUtterance(t),v=w==='M'?m:f;if(v){u.voice=v;u.lang=v.lang}else u.lang=L;
     u.rate=rate;u.pitch=w==='M'?.85:1.1;u.onend=()=>setTimeout(nx,250);u.onerror=()=>{if(id===run){end&&end(false)}};synth.speak(u)})();
 }
 
@@ -99,7 +105,7 @@ function review(n,end){const pool=wordsBefore(n),ms=pool.filter(w=>S.miss[w[0]])
   quiz('مراجعة سريعة',wordQs([...ms,...rest].slice(0,n===6?16:6),allWords,1),{n,sk:'words',rev:1,end})}
 
 function cards(ws,end){let i=0;(function r(){const w=ws[i];
-  show(`<div class="bar"><i style="width:${i/ws.length*100}%"></i></div><p class="m">كلمة ${i+1} من ${ws.length}</p><section class="card"><div class="word">${w[0]}</div><div class="sr"><button class="b l" id="s">اسمع الكلمة</button>${turtle(w[0])}</div><p class="mean">${w[1]}</p><div class="ex"><p class="en">${w[2]}</p><p class="m">${w[3]}</p></div><div class="sr"><button class="b l" id="s2">اسمع الجملة</button>${turtle(w[2])}</div></section><div class="row">${i?'<button class="b l" id="p">السابق</button>':''}<button class="b" id="n">${i===ws.length-1?'اختبر نفسك':'التالي'}</button></div>`);
+  show(`<div class="bar"><i style="width:${i/ws.length*100}%"></i></div><p class="m">كلمة ${i+1} من ${ws.length}</p><section class="card"><div class="word">${w[0]}</div><div class="sr"><button class="b l" id="s">اسمع الكلمة</button>${turtle(w[0])}${acc(w[0])}</div><p class="mean">${w[1]}</p><div class="ex"><p class="en">${w[2]}</p><p class="m">${w[3]}</p></div><div class="sr"><button class="b l" id="s2">اسمع الجملة</button>${turtle(w[2])}</div></section><div class="row">${i?'<button class="b l" id="p">السابق</button>':''}<button class="b" id="n">${i===ws.length-1?'اختبر نفسك':'التالي'}</button></div>`);
   on('#s',()=>speak([['F',w[0]]],.8));on('#s2',()=>speak([['F',w[2]]],.8));on('#p',()=>{i--;r()});on('#n',()=>{if(++i>=ws.length)end();else r()})})()}
 
 function vid(n,k){const u=(VIDEOS[n]||{})[k];return u&&/^https:\/\//.test(u)?`<a class="b y w" href="${esc(u)}" target="_blank" rel="noopener">شاهد الشرح</a>`:''}
@@ -107,13 +113,13 @@ function lesson(L,tag,n,k,end){show(`<span class="tag ${tag==='تأسيس'?'y':'
 function skill(K,n,end){show(`<span class="tag">ستيب · ${SK[K.k]}</span><h1>${mix(K.t)}</h1><section class="card"><h2>نصيحة قبل البدء</h2><p class="tip">${mix(K.tip)}</p></section><button class="b w" id="n">ابدأ الأسئلة</button>`);on('#n',()=>quiz(K.t,K.qs,{n,sk:K.k,text:K.text,audio:K.audio,end}))}
 
 /* ---------- الأسئلة ---------- */
-const media=(o,open)=>(o.text?`<section class="card"><div class="pass en">${esc(o.text)}</div></section>`:'')+(o.audio?`<section class="card"><h2>استمع ثم أجب</h2><div class="row"><button class="b" data-a=".9">تشغيل</button><button class="b l" data-a=".6">🐢 ببطء</button><button class="b l" id="st">إيقاف</button></div><p class="m s">الصوت من جهازك، فقد يختلف من جوال إلى آخر.</p>${open?`<details open><summary>نص المقطع</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`:`<details><summary>لا يعمل الصوت؟ اقرأ النص</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`}</section>`:'');
+const media=(o,open)=>(o.text?`<section class="card"><div class="pass en">${esc(o.text)}</div></section>`:'')+(o.audio?`<section class="card"><h2>استمع ثم أجب</h2><div class="row"><button class="b" data-a=".9">تشغيل</button><button class="b l" data-a=".6">🐢 ببطء</button><button class="b l" id="st">إيقاف</button></div><div class="sr"><p class="s" style="flex:1">لهجة النطق</p>${acc()}</div><p class="m s">الصوت من جهازك، فقد يختلف من جوال إلى آخر.</p>${open?`<details open><summary>نص المقطع</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`:`<details><summary>لا يعمل الصوت؟ اقرأ النص</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`}</section>`:'');
 const bindMedia=o=>{if(!o.audio)return;on('[data-a]',b=>speak(o.audio,+b.dataset.a,ok=>{if(ok===false)toast('تعذّر الصوت. اقرأ النص بدلاً منه')}));on('#st',stop)};
-const qHead=q=>`<p class="q ${q.ar?'':'en'}">${esc(q.q)}</p>${q.tr?`<p class="m s">${mix(q.tr)}</p>`:''}${q.say?`<div class="sr"><button class="b l" id="say">اسمع الكلمة</button>${turtle(q.q)}</div>`:''}`;
+const qHead=q=>`<p class="q ${q.ar?'':'en'}">${esc(q.q)}</p>${q.tr?`<p class="m s">${mix(q.tr)}</p>`:''}${q.say?`<div class="sr"><button class="b l" id="say">اسمع الكلمة</button>${turtle(q.q)}${acc(q.q)}</div>`:''}`;
 /* الجملة الصحيحة كاملة بعد الحل: [قبل الكلمة، الكلمة، بعدها]، أو null إن لم يكن في السؤال جملة */
 function whole(q){const c=q.o[0][0];if(/^Which sentence/.test(q.q))return['',c,''];if(q.w||!q.q.includes('___')||/^The word "/.test(q.q))return null;const p=q.q.replace(/^Choose the best word:\s*/,'').split('___');return[p[0],c,p.slice(1).join('')]}
 function reader(q){const w=whole(q);if(!w)return'';const t=esc(w.join(''));
-  return`<div class="read"><p class="en">${esc(w[0])}<b>${esc(w[1])}</b>${esc(w[2])}</p><div class="row"><button class="b" data-read="${t}" data-r=".85">اسمع الجملة</button>${turtle(w.join(''))}</div><p class="s">اقرأها بصوتك بعد السماع.</p></div>`}
+  return`<div class="read"><p class="en">${esc(w[0])}<b>${esc(w[1])}</b>${esc(w[2])}</p><div class="row"><button class="b" data-read="${t}" data-r=".85">اسمع الجملة</button>${turtle(w.join(''))}</div><div class="sr"><p class="s" style="flex:1">اقرأها بصوتك بعد السماع.</p>${acc(w.join(''))}</div></div>`}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(b)speak([['F',b.dataset.read]],+b.dataset.r,ok=>{if(ok===false)toast('تعذّر الصوت في هذا المتصفح')})});
 function explain(q,ch){const ok=ch===q.o[0],lab=o=>/[A-Za-z]/.test(o[0])||/^\d/.test(o[0])?`<bdi class="e" dir="ltr">${esc(o[0])}</bdi>`:esc(o[0]);
   return`<div class="why" role="status"><p><b class="${ok?'k':'n'}">${ok?'إجابة صحيحة':ch?'إجابة غير صحيحة':'لم تجب'}</b></p>${reader(q)}<p><b class="k">الصحيح: ${lab(q.o[0])}</b><br>${mix(q.o[0][1])}</p>${q.o.slice(1).map(o=>`<p><b>${o===ch?'اختيارك: ':''}${lab(o)}</b><br>${mix(o[1])}</p>`).join('')}</div>`}
