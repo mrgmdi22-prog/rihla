@@ -25,6 +25,8 @@ function speak(lines,rate,end){
     u.rate=rate;u.pitch=w==='M'?.85:1.1;u.onend=()=>setTimeout(nx,250);u.onerror=()=>{if(id===run){end&&end(false)}};synth.speak(u)})();
 }
 
+/* السلحفاة: قراءة بطيئة للمبتدئ */
+const turtle=t=>`<button type="button" class="tt" data-read="${esc(t)}" data-r=".5" aria-label="اسمعها ببطء" title="قراءة بطيئة">🐢</button>`;
 /* ---------- الخطوات ---------- */
 const allWords=DAYS.flatMap(d=>d.words||[]);
 const wordsBefore=n=>DAYS.filter(d=>d.n<n).flatMap(d=>d.words||[]);
@@ -97,7 +99,7 @@ function review(n,end){const pool=wordsBefore(n),ms=pool.filter(w=>S.miss[w[0]])
   quiz('مراجعة سريعة',wordQs([...ms,...rest].slice(0,n===6?16:6),allWords,1),{n,sk:'words',rev:1,end})}
 
 function cards(ws,end){let i=0;(function r(){const w=ws[i];
-  show(`<div class="bar"><i style="width:${i/ws.length*100}%"></i></div><p class="m">كلمة ${i+1} من ${ws.length}</p><section class="card"><div class="word">${w[0]}</div><button class="b l" id="s">اسمع الكلمة</button><p class="mean">${w[1]}</p><div class="ex"><p class="en">${w[2]}</p><p class="m">${w[3]}</p></div><button class="b l" id="s2">اسمع الجملة</button></section><div class="row">${i?'<button class="b l" id="p">السابق</button>':''}<button class="b" id="n">${i===ws.length-1?'اختبر نفسك':'التالي'}</button></div>`);
+  show(`<div class="bar"><i style="width:${i/ws.length*100}%"></i></div><p class="m">كلمة ${i+1} من ${ws.length}</p><section class="card"><div class="word">${w[0]}</div><div class="sr"><button class="b l" id="s">اسمع الكلمة</button>${turtle(w[0])}</div><p class="mean">${w[1]}</p><div class="ex"><p class="en">${w[2]}</p><p class="m">${w[3]}</p></div><div class="sr"><button class="b l" id="s2">اسمع الجملة</button>${turtle(w[2])}</div></section><div class="row">${i?'<button class="b l" id="p">السابق</button>':''}<button class="b" id="n">${i===ws.length-1?'اختبر نفسك':'التالي'}</button></div>`);
   on('#s',()=>speak([['F',w[0]]],.8));on('#s2',()=>speak([['F',w[2]]],.8));on('#p',()=>{i--;r()});on('#n',()=>{if(++i>=ws.length)end();else r()})})()}
 
 function vid(n,k){const u=(VIDEOS[n]||{})[k];return u&&/^https:\/\//.test(u)?`<a class="b y w" href="${esc(u)}" target="_blank" rel="noopener">شاهد الشرح</a>`:''}
@@ -105,13 +107,13 @@ function lesson(L,tag,n,k,end){show(`<span class="tag ${tag==='تأسيس'?'y':'
 function skill(K,n,end){show(`<span class="tag">ستيب · ${SK[K.k]}</span><h1>${mix(K.t)}</h1><section class="card"><h2>نصيحة قبل البدء</h2><p class="tip">${mix(K.tip)}</p></section><button class="b w" id="n">ابدأ الأسئلة</button>`);on('#n',()=>quiz(K.t,K.qs,{n,sk:K.k,text:K.text,audio:K.audio,end}))}
 
 /* ---------- الأسئلة ---------- */
-const media=(o,open)=>(o.text?`<section class="card"><div class="pass en">${esc(o.text)}</div></section>`:'')+(o.audio?`<section class="card"><h2>استمع ثم أجب</h2><div class="row"><button class="b" data-a=".9">تشغيل</button><button class="b l" data-a=".68">تشغيل أبطأ</button><button class="b l" id="st">إيقاف</button></div><p class="m s">الصوت من جهازك، فقد يختلف من جوال إلى آخر.</p>${open?`<details open><summary>نص المقطع</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`:`<details><summary>لا يعمل الصوت؟ اقرأ النص</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`}</section>`:'');
+const media=(o,open)=>(o.text?`<section class="card"><div class="pass en">${esc(o.text)}</div></section>`:'')+(o.audio?`<section class="card"><h2>استمع ثم أجب</h2><div class="row"><button class="b" data-a=".9">تشغيل</button><button class="b l" data-a=".6">🐢 ببطء</button><button class="b l" id="st">إيقاف</button></div><p class="m s">الصوت من جهازك، فقد يختلف من جوال إلى آخر.</p>${open?`<details open><summary>نص المقطع</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`:`<details><summary>لا يعمل الصوت؟ اقرأ النص</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`}</section>`:'');
 const bindMedia=o=>{if(!o.audio)return;on('[data-a]',b=>speak(o.audio,+b.dataset.a,ok=>{if(ok===false)toast('تعذّر الصوت. اقرأ النص بدلاً منه')}));on('#st',stop)};
-const qHead=q=>`<p class="q ${q.ar?'':'en'}">${esc(q.q)}</p>${q.tr?`<p class="m s">${mix(q.tr)}</p>`:''}${q.say?'<button class="b l" id="say">اسمع الكلمة</button>':''}`;
+const qHead=q=>`<p class="q ${q.ar?'':'en'}">${esc(q.q)}</p>${q.tr?`<p class="m s">${mix(q.tr)}</p>`:''}${q.say?`<div class="sr"><button class="b l" id="say">اسمع الكلمة</button>${turtle(q.q)}</div>`:''}`;
 /* الجملة الصحيحة كاملة بعد الحل: [قبل الكلمة، الكلمة، بعدها]، أو null إن لم يكن في السؤال جملة */
 function whole(q){const c=q.o[0][0];if(/^Which sentence/.test(q.q))return['',c,''];if(q.w||!q.q.includes('___')||/^The word "/.test(q.q))return null;const p=q.q.replace(/^Choose the best word:\s*/,'').split('___');return[p[0],c,p.slice(1).join('')]}
 function reader(q){const w=whole(q);if(!w)return'';const t=esc(w.join(''));
-  return`<div class="read"><p class="en">${esc(w[0])}<b>${esc(w[1])}</b>${esc(w[2])}</p><div class="row"><button class="b" data-read="${t}" data-r=".85">اسمع الجملة</button><button class="b l" data-read="${t}" data-r=".55">أبطأ</button></div><p class="s">اقرأها بصوتك بعد السماع.</p></div>`}
+  return`<div class="read"><p class="en">${esc(w[0])}<b>${esc(w[1])}</b>${esc(w[2])}</p><div class="row"><button class="b" data-read="${t}" data-r=".85">اسمع الجملة</button>${turtle(w.join(''))}</div><p class="s">اقرأها بصوتك بعد السماع.</p></div>`}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(b)speak([['F',b.dataset.read]],+b.dataset.r,ok=>{if(ok===false)toast('تعذّر الصوت في هذا المتصفح')})});
 function explain(q,ch){const ok=ch===q.o[0],lab=o=>/[A-Za-z]/.test(o[0])||/^\d/.test(o[0])?`<bdi class="e" dir="ltr">${esc(o[0])}</bdi>`:esc(o[0]);
   return`<div class="why" role="status"><p><b class="${ok?'k':'n'}">${ok?'إجابة صحيحة':ch?'إجابة غير صحيحة':'لم تجب'}</b></p>${reader(q)}<p><b class="k">الصحيح: ${lab(q.o[0])}</b><br>${mix(q.o[0][1])}</p>${q.o.slice(1).map(o=>`<p><b>${o===ch?'اختيارك: ':''}${lab(o)}</b><br>${mix(o[1])}</p>`).join('')}</div>`}
@@ -133,7 +135,7 @@ function test(){
   const ms=allWords.filter(w=>S.miss[w[0]]),ws=[...shuf(ms),...shuf(allWords.filter(w=>!S.miss[w[0]]))].slice(0,10);
   const Q=[...wordQs(ws,allWords,1).map(q=>({q,k:'words',o:{}})),...shuf(TEST.grammar).map(q=>({q,k:'grammar',o:{}})),...TEST.reading.qs.map(q=>({q,k:'reading',o:TEST.reading})),...TEST.listening.qs.map(q=>({q,k:'listening',o:TEST.listening})),...TEST.writing.map(q=>({q,k:'writing',o:{}}))].map(x=>({...x,op:shuf(x.q.o),ch:null}));
   let i=0;(function r(){const x=Q[i],q=x.q;
-    show(`<div class="bar"><i style="width:${(i+1)/Q.length*100}%"></i></div><p class="m">${SK[x.k]} · سؤال ${i+1} من ${Q.length}</p>${media(x.o)}<section class="card">${qHead(q).replace(/<button.*/,'')}<div class="opts">${x.op.map((z,k)=>`<button class="opt ${q.arO?'':'en'} ${z===x.ch?'p':''}" data-o="${k}" aria-pressed="${z===x.ch}">${esc(z[0])}</button>`).join('')}</div></section><div class="row">${i?'<button class="b l" id="p">السابق</button>':''}<button class="b" id="n" ${x.ch?'':'disabled'}>${i===Q.length-1?'أنهِ الاختبار':'التالي'}</button></div>`);
+    show(`<div class="bar"><i style="width:${(i+1)/Q.length*100}%"></i></div><p class="m">${SK[x.k]} · سؤال ${i+1} من ${Q.length}</p>${media(x.o)}<section class="card">${qHead(q).replace(/<div class="sr">.*/,'')}<div class="opts">${x.op.map((z,k)=>`<button class="opt ${q.arO?'':'en'} ${z===x.ch?'p':''}" data-o="${k}" aria-pressed="${z===x.ch}">${esc(z[0])}</button>`).join('')}</div></section><div class="row">${i?'<button class="b l" id="p">السابق</button>':''}<button class="b" id="n" ${x.ch?'':'disabled'}>${i===Q.length-1?'أنهِ الاختبار':'التالي'}</button></div>`);
     bindMedia(x.o);on('[data-o]',b=>{x.ch=x.op[+b.dataset.o];app.querySelectorAll('[data-o]').forEach(z=>{z.classList.toggle('p',z===b);z.setAttribute('aria-pressed',z===b)});document.getElementById('n').disabled=false});
     on('#p',()=>{i--;r()});on('#n',()=>{if(++i>=Q.length){const by={};Q.forEach(x=>{const s=by[x.k]=by[x.k]||[0,0];s[1]++;if(x.ch===x.q.o[0])s[0]++;else if(x.q.w)S.miss[x.q.w]=(S.miss[x.q.w]||0)+1});
       S.test={by,score:Q.filter(x=>x.ch===x.q.o[0]).length,total:Q.length,wrong:Q.filter(x=>x.ch!==x.q.o[0]).map(x=>({q:x.q,c:x.q.o.indexOf(x.ch)}))};finish(7,'test');result()}else r()})})()}

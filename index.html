@@ -106,6 +106,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--g);outline:0}textarea
 .sf{flex:none;padding:12px 18px calc(18px + var(--sb));display:flex;flex-direction:column;gap:10px}
 .w{font-size:clamp(2.2rem,11vw,3.1rem);font-weight:800;line-height:1.3;direction:ltr;overflow-wrap:anywhere}.mean{font-size:1.9rem;font-weight:800;color:var(--g);line-height:1.5}
 .lw{background:var(--or2);border-radius:28px;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.sr{display:flex;align-items:center;justify-content:center;gap:10px}.tt{width:52px;height:52px;border-radius:50%;background:#fff;font-size:1.7rem;line-height:1;display:grid;place-items:center;flex:none;box-shadow:0 1px 3px rgba(29,58,49,.14)}.tt:active{transform:scale(.94)}
+.exb .snd,.exb .tt{background:var(--g2)}
 .snd{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 20px;border-radius:99px;background:#fff;color:var(--g);font-weight:800}.snd svg{width:24px;height:24px}
 .opt{min-height:62px;padding:8px 18px;font-size:1.1rem;width:100%}.opt.r{background:var(--g2);border-color:var(--g);color:var(--g)}.opt.x{background:var(--bad2);border-color:var(--bad);color:var(--bad)}
 .end{height:100%;display:flex;flex-direction:column}.end .pic{flex:1;min-height:240px;position:relative}.end .pic svg{position:absolute;inset:0;width:100%;height:100%}.end>div:last-child{background:var(--bg);border-radius:30px 30px 0 0;margin-top:-30px;position:relative;padding:26px 22px calc(22px + var(--sb));display:flex;flex-direction:column;gap:14px;text-align:center}
@@ -286,6 +288,8 @@ const bar=(t,extra='')=>`<header class="bar"><h1>${t}</h1>${extra}</header>`;
 const subbar=t=>`<header class="bar sub"><button class="ib" ${A('back')} aria-label="رجوع">${I.back}</button><h1>${t}</h1></header>`;
 const step=(id,l,v,by,min)=>`<div class="stp"><label for="${id}">${l}</label><button type="button" ${A('stp',id)} data-d="${by}" aria-label="زد ${l}">+</button><input id="${id}" type="number" inputmode="numeric" min="${min}" value="${v}"><button type="button" ${A('stp',id)} data-d="-${by}" aria-label="أنقص ${l}">−</button></div>`;
 const dayBtns=(sel,g)=>`<div class="days" role="group" aria-label="أيام التعلّم">${DAYS.map((d,i)=>`<button type="button" ${A('day',i)} data-g="${g}" aria-pressed="${sel.includes(i)}">${d}</button>`).join('')}</div>`;
+/* السلحفاة: قراءة بطيئة للمبتدئ */
+const tt=t=>`<button type="button" class="tt" ${A('slow',t)} aria-label="اسمعها ببطء" title="قراءة بطيئة">🐢</button>`,sr=(b,t)=>`<div class="sr">${b}${tt(t)}</div>`;
 const seg=(act,cur,o)=>`<div class="seg" role="group">${o.map(([k,l])=>`<button ${A(act,k)} aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
 
 /* ===== اليوم ===== */
@@ -375,8 +379,8 @@ const SUBS={
 /* ===== جلسة التعلّم ===== */
 function vSession(){
   const q=Q,w=S.words.find(x=>x.id===q.ids[q.i]),head=`<div class="sh"><button class="ib" ${A('exit')} aria-label="إنهاء">${I.x}</button><div class="pg"><i style="width:${Math.max(4,q.i/q.ids.length*100)}%"></i></div><b>${q.i+1}/${q.ids.length}</b></div>`;
-  const snd=`<button class="snd" ${A('say',w.w)}>${I.snd}اسمع</button>`;
-  if(q.kind==='learn'){const ex=exOf(w),box=ex?`<div class="exb"><p class="en" style="font-weight:700;font-size:1.15rem">${esc(ex)}</p><button class="lnk" ${A('say',ex)}>اسمع المثال</button></div>`:'';
+  const snd=sr(`<button class="snd" ${A('say',w.w)}>${I.snd}اسمع</button>`,w.w);
+  if(q.kind==='learn'){const ex=exOf(w),box=ex?`<div class="exb"><p class="en" style="font-weight:700;font-size:1.15rem">${esc(ex)}</p>${sr(`<button class="snd" ${A('say',ex)}>${I.snd}اسمع المثال</button>`,ex)}</div>`:'';
     if(w.m&&!q.write)return`<div class="ses">${head}<div class="sb"><p class="c m"><b>1. اقرأ واسمع</b></p><div class="lw" style="padding-block:30px"><div class="w">${esc(w.w)}</div><div class="mean">${esc(w.m)}</div>${snd}</div>${box}</div><div class="sf"><button class="b" ${A('towrite')}>التالي: اكتب معناها</button><button class="b l" ${A('known')}>أعرفها من قبل</button></div></div>`;
     return`<div class="ses">${head}<div class="sb"><p class="c m"><b>${w.m?'2. اكتب المعنى':'اكتب معناها'}</b></p><div class="lw"><div class="w">${esc(w.w)}</div>${snd}</div>
     <input id="m-in" autocomplete="off" enterkeyhint="done" value="${esc(q.draft??'')}" placeholder="المعنى بالعربية" aria-label="المعنى بالعربية" ${q.reveal?'readonly':''}>
@@ -387,8 +391,8 @@ function vSession(){
   if(!typed&&!q.opts)q.opts=options(w,md==='mean'?1:0);
   const right=md==='mean'?w.m:w.w,ttl={mean:'ما معناها؟',word:'اختر الكلمة',gap:'أكمل الجملة',hear:'اسمع واكتب',recall:'اكتبها بالإنجليزية',gapw:'اكتب الكلمة الناقصة'}[md];
   const hint=[...w.w].map((x,i)=>i&&/[a-z]/i.test(x)?'_':x).join(' ');
-  const top=md==='mean'?`<div class="w">${esc(w.w)}</div>${snd}`:md==='hear'?`<button class="big" ${A('say',w.w)} aria-label="اسمع الكلمة">${I.snd}</button>${w.m?`<div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:''}`:md==='gap'||md==='gapw'?`<div class="sen">${gap(e,w.w)}</div><div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:`<div class="mean">${esc(w.m)}</div>${md==='recall'?`<div class="hint" aria-label="تبدأ بحرف ${esc(w.w[0])}، وعدد حروفها ${w.w.length}">${esc(hint)}</div>`:''}`;
-  const ex=e||exOf(w),fb=dn?`<div class="fb ${q.ok?'':'no'}" role="status"><b>${q.ok?'إجابة صحيحة':'الصحيح:'}</b>${md==='mean'&&q.ok?'':`<p><b class="en" style="font-size:1.25rem">${esc(w.w)}</b> · ${esc(w.m)}</p>`}${ex?`<p class="en">${esc(ex)}</p>`:''}${md==='mean'?'':`<button class="lnk" ${A('say',ex||w.w)}>اسمع</button>`}</div>`:'';
+  const top=md==='mean'?`<div class="w">${esc(w.w)}</div>${snd}`:md==='hear'?`${sr(`<button class="big" ${A('say',w.w)} aria-label="اسمع الكلمة">${I.snd}</button>`,w.w)}${w.m?`<div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:''}`:md==='gap'||md==='gapw'?`<div class="sen">${gap(e,w.w)}</div><div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:`<div class="mean">${esc(w.m)}</div>${md==='recall'?`<div class="hint" aria-label="تبدأ بحرف ${esc(w.w[0])}، وعدد حروفها ${w.w.length}">${esc(hint)}</div>`:''}`;
+  const ex=e||exOf(w),fb=dn?`<div class="fb ${q.ok?'':'no'}" role="status"><b>${q.ok?'إجابة صحيحة':'الصحيح:'}</b>${md==='mean'&&q.ok?'':`<p><b class="en" style="font-size:1.25rem">${esc(w.w)}</b> · ${esc(w.m)}</p>`}${ex?`<p class="en">${esc(ex)}</p>`:''}${md==='mean'?'':`${sr(`<button class="snd" ${A('say',ex||w.w)}>${I.snd}اسمع</button>`,ex||w.w)}`}</div>`:'';
   return`<div class="ses">${head}<div class="sb"><p class="c m"><b>${ttl}</b></p><div class="lw" style="background:var(--${isT?'sun2':'sky2'})">${top}</div>
    ${typed?`<input id="a-in" dir="ltr" lang="en" style="text-align:center;font-size:1.4rem;font-weight:700;min-height:64px" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${esc(q.draft||'')}" aria-label="اكتب الكلمة بالإنجليزية" ${dn?'readonly':''}>${q.near&&!dn?`<p class="c" role="status" style="color:var(--or)"><b>قريبة جداً. راجع حروفها وحاول مرة أخرى.</b></p>`:''}`
     :q.opts.map(m=>`<button class="opt ${md==='mean'?'':'en'} ${dn?m===right?'r':m===q.pick?'x':'':''}" ${dn?'disabled':''} ${A('pick',m)}>${esc(m)}</button>`).join('')}${fb}</div>
@@ -409,7 +413,7 @@ function grab(){if(!OB)return;for(const k of['name','goal','weeks','minutes','ti
 
 /* ===== النوافذ السفلية ===== */
 const SHEETS={
- word(){const w=S.words.find(z=>z.id===SH.id);return`<div class="c"><div class="w">${esc(w.w)}</div><button class="snd" ${A('say',w.w)}>${I.snd}اسمع</button></div><label class="f">المعنى<input id="e-m" value="${esc(w.m)}" placeholder="المعنى بالعربية"></label>${EX.get(w.w.toLowerCase())?`<div class="exb en" style="font-weight:700">${esc(EX.get(w.w.toLowerCase()))}</div>`:''}<label class="f">جملة من عندك (اختياري)<input id="e-x" dir="ltr" value="${esc(w.x)}" placeholder="اكتب جملة فيها ${esc(w.w)}"></label>${w.s==='learning'?`<div class="c"><div class="dots" style="margin-bottom:6px" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i style="width:26px;${i<w.st?'background:var(--g)':''}"></i>`).join('')}</div>${w.k?'تعرفها من قبل، وسنتأكد منها.':`ثبتت ${w.st} من 5`}</div>`:''}<p class="m c">${w.s==='learning'&&w.due?`المراجعة القادمة: ${w.due<=TODAY()?'اليوم':fmt(w.due)}`:w.s==='mastered'?'أتقنت هذه الكلمة.':'لم تصل إليها بعد.'}</p><button class="b" ${A('saveword')}>احفظ</button>`},
+ word(){const w=S.words.find(z=>z.id===SH.id);return`<div class="c"><div class="w">${esc(w.w)}</div>${sr(`<button class="snd" ${A('say',w.w)}>${I.snd}اسمع</button>`,w.w)}</div><label class="f">المعنى<input id="e-m" value="${esc(w.m)}" placeholder="المعنى بالعربية"></label>${EX.get(w.w.toLowerCase())?`<div class="exb en" style="font-weight:700">${esc(EX.get(w.w.toLowerCase()))}</div>`:''}<label class="f">جملة من عندك (اختياري)<input id="e-x" dir="ltr" value="${esc(w.x)}" placeholder="اكتب جملة فيها ${esc(w.w)}"></label>${w.s==='learning'?`<div class="c"><div class="dots" style="margin-bottom:6px" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i style="width:26px;${i<w.st?'background:var(--g)':''}"></i>`).join('')}</div>${w.k?'تعرفها من قبل، وسنتأكد منها.':`ثبتت ${w.st} من 5`}</div>`:''}<p class="m c">${w.s==='learning'&&w.due?`المراجعة القادمة: ${w.due<=TODAY()?'اليوم':fmt(w.due)}`:w.s==='mastered'?'أتقنت هذه الكلمة.':'لم تصل إليها بعد.'}</p><button class="b" ${A('saveword')}>احفظ</button>`},
  add(){return`<h2>أضف كلمات</h2><p class="m">كلمة في كل سطر، والمعنى بعد شرطة إن أردت.</p><textarea id="add-in" dir="auto" rows="6" aria-label="الكلمات" placeholder="brave - شجاع&#10;journey&#10;improve"></textarea><button class="b" ${A('addwords')}>أضف إلى رحلتي</button><button class="b l" ${A('addpack')}>أو أضف 50 كلمة جاهزة</button>`},
  act(){const r=S.rhythm[new Date().getDay()],d=S.log[TODAY()]?.a,u=/^https?:\/\//i.test(r.l)?r.l:'';return`<h2>نشاط ${DAYS[new Date().getDay()]}</h2><p style="font-size:1.2rem">${esc(r.a)}</p>${u?`<a class="b l" href="${esc(u)}" target="_blank" rel="noopener">افتح المصدر</a>`:''}<button class="b ${d?'l':''}" ${A('activity')}>${d?'لم أنجزه بعد':`أنجزته${I.ok}`}</button>`},
  week(){const w=SH.w,[a,b]=weekRange(w),ws=weekWords(w),o={day:'numeric',month:'long'};return`<h2>الأسبوع ${w}</h2><p class="m">${fmt(a,o)} إلى ${fmt(b,o)}</p>${ws.length?`<div class="wl">${ws.map(x=>`<div class="wi" style="grid-template-columns:12px 1fr 1fr"><i class="${x.s}"></i><b class="en" style="text-align:right">${esc(x.w)}</b><span>${esc(x.m)}</span></div>`).join('')}</div>`:`<p>${a>TODAY()?'محطة قادمة. كلماتها تظهر هنا حين تصل إليها.':'لا كلمات في هذا الأسبوع.'}</p>`}<button class="b l" ${A('close')}>إغلاق</button>`},
@@ -437,7 +441,7 @@ function render(){
 }
 function center(){const e=$('now');if(e)$('view').scrollTop=Math.max(0,e.offsetTop-160)}
 function toast(t){const e=$('toast');(dlg.open?dlg:document.body).appendChild(e);e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2400)}
-function say(w){try{if(!('speechSynthesis' in window))throw 0;const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('النطق غير متاح في هذا المتصفح')}}
+function say(w,k=.85){try{if(!('speechSynthesis' in window))throw 0;const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=k;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('النطق غير متاح في هذا المتصفح')}}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('fx'),x=c.getContext('2d'),W=c.width=c.clientWidth,H=c.height=c.clientHeight,R=rng(Date.now()%9999),C=['#FFC63D','#2F9A5C','#F08A3C','#58B4D1','#fff'];
   const ps=Array.from({length:90},()=>({x:W/2,y:H*.4,a:(R()-.5)*13,b:-R()*12-4,s:6+R()*6,r:R()*6,c:C[Math.floor(R()*5)]}));let f=0;(function k(){x.clearRect(0,0,W,H);if(++f>120)return;ps.forEach(p=>{p.b+=.35;p.x+=p.a;p.y+=p.b;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});requestAnimationFrame(k)})()}
 function parseWords(text){const out=[],seen=new Set(S.words.map(w=>w.w.toLowerCase()));
@@ -472,7 +476,7 @@ const ACT={
  saveword(){const w=S.words.find(z=>z.id===SH.id);w.m=val('e-m').trim()||w.m;w.x=val('e-x').trim();save();dlg.close();toast('حُفظت')},
  addwords(){const l=parseWords(val('add-in'));if(!l.length){toast('لا كلمات جديدة في النص');return 1}l.forEach(([w,m])=>S.words.push(mkWord(S,w,m)));save();dlg.close();toast(`أضيفت ${nW(l.length)}`)},
  addpack(){const k=topUp(50);save();dlg.close();toast(k?`أضيفت ${nW(k)} بمعانيها`:'أضفت القائمة الجاهزة كلها')},
- say(v){say(v);return 1},
+ say(v){say(v);return 1},slow(v){say(v,.5);return 1},
  reveal(){Q.draft=val('m-in');Q.reveal=true},towrite(){Q.write=1;ANIM='next'},
  known(){const t=TODAY(),w=S.words.find(z=>z.id===Q.ids[Q.i]),wait=S.words.filter(z=>z.k).length;w.s='learning';w.st=3;w.k=1;w.on=null;w.due=add(t,3+Math.floor(wait/10));bump('r');save();
   Q.skip=(Q.skip||0)+1;Q.ids.splice(Q.i,1);const nx=S.words.find(z=>z.s==='new'&&!Q.ids.includes(z.id));if(nx)Q.ids.push(nx.id);ANIM='next';if(Q.skip===1)toast('جئناك بغيرها، وسنسألك عنها لاحقاً')},
