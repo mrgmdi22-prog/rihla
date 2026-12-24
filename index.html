@@ -116,6 +116,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--g);outline:0}textarea
 .big{width:104px;height:104px;border-radius:50%;background:#fff;color:var(--g);display:grid;place-items:center}.big svg{width:50px;height:50px}
 .sen{direction:ltr;font-size:1.4rem;font-weight:700;line-height:1.7}.sen u{text-decoration-thickness:3px;text-underline-offset:5px;color:var(--or)}.hint{direction:ltr;font-size:1.6rem;font-weight:800;color:var(--or);white-space:pre-wrap}
 .fb{background:var(--g2);border-radius:20px;padding:12px 16px;text-align:center}.fb.no{background:var(--bad2)}
+/* التعريف والتلميحات */
+.skip{position:absolute;top:calc(14px + var(--st));inset-inline-end:16px;min-height:46px;padding:0 20px;border-radius:99px;background:#fff;font-weight:800;color:var(--g)}
+.tip{display:flex;gap:12px;align-items:flex-start;background:var(--sun2);border-radius:20px;padding:12px 16px}.tip svg{width:28px;height:28px;flex:none;margin-top:2px}
+.way,.num{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}.way li{display:flex;gap:14px;align-items:center;position:relative;padding:5px 0}.way li+li::before{content:"";position:absolute;inset-inline-start:27px;top:-9px;height:16px;border-inline-start:4px dotted var(--h2)}.way svg{width:58px;height:58px;flex:none}.way span{line-height:1.6}.way b{display:block;color:var(--g);font-weight:800}
+.num{gap:12px;padding-inline-start:26px;list-style:decimal}ul.num{list-style:disc}.num li::marker{color:var(--g);font-weight:800}
 /* نافذة سفلية */
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:88dvh;background:var(--bg);color:var(--ink);border-radius:30px 30px 0 0;overflow-y:auto;scrollbar-width:none}
 dialog::backdrop{background:rgba(29,58,49,.38)}dialog>div{padding:10px 20px calc(24px + var(--sb));display:flex;flex-direction:column;gap:16px}.grab{width:46px;height:5px;border-radius:9px;background:#C3D3C3;margin:0 auto}
@@ -366,6 +371,7 @@ function report(){const p=plan(),pr=S.profile,lt=S.tests.slice(-1)[0];return`ر�
 function vMore(){const p=plan(),pr=S.profile,alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   return bar('المزيد')+`<div class="pad" style="padding-top:4px">
   <div class="card" style="flex-direction:row;align-items:center"><svg viewBox="0 0 62 62" width="70" height="70" style="flex:none" aria-hidden="true"><circle cx="31" cy="31" r="30" fill="var(--sky)"/>${BADGES[Math.min(3,Math.floor(p.pct*4))][2]}</svg><div><h2>${esc(pr.name)}</h2><p class="m">${stage(p.pct)} · ${nW(p.learned)}</p></div></div>
+  <div class="grp">${row('y',I.leaf,'كيف تتعلّم هنا؟','الطريقة في دقيقة واحدة',A('sub','how'))}</div>
   <div class="grp">${row('g',I.plan,'خطتي',`${pr.goal} كلمة في ${cnt(pr.weeks,'أسبوع واحد','أسبوعين','أسابيع','أسبوعاً')}`,A('sub','plan'))}${row('y',I.bell,'التذكير',`${esc(pr.anchor)} · ${esc(pr.time)}`,A('sub','remind'))}${row('',I.cal,'أنشطة الأسبوع','نشاط لكل يوم ورابطه',A('sub','rhythm'))}</div>
   <div class="grp">${alone?'':row('g',I.phone,'ثبّت التطبيق','أيقونة على شاشة جوالك',A('install'))}${row('o',I.share,'تقرير الأسبوع',pr.witness?`أرسله إلى ${esc(pr.witness)}`:'أرسله إلى من يتابعك',A('sub','report'))}${row('',I.save,'نسخة احتياطية','انقل رحلتك إلى جهاز آخر',A('sub','backup'))}</div>
   <div class="grp">${row('y',I.star,'رحلة ستيب','تأسيس وتدريب معاً','https://rihla.ahmedchoices.com/step/')}${row('',I.grid,'مواقعي الأخرى','',A('sub','sites'))}${row('g',I.chat,'راسلني عبر واتساب','','https://wa.me/966504611134')}</div>
@@ -373,6 +379,12 @@ function vMore(){const p=plan(),pr=S.profile,alone=matchMedia('(display-mode: st
   <p class="c m">إعداد<br><b style="color:var(--g);font-size:1.15rem">أحمد بن سالم</b></p><p class="c m s">القائمة الجاهزة مبنية على <a class="en" style="text-decoration:underline" href="https://www.newgeneralservicelist.com/" target="_blank" rel="noopener">New General Service List</a> برخصة <span class="en">CC BY-SA 4.0</span></p></div>`}
 const SITES=[['اختيارات أحمد','جولات الباحة ونجومها','https://ahmedchoices.com/'],['منصة ستيب','اختبار وتدريب','https://step.ahmedchoices.com/'],['مرافئ العربية','العربية لغير الناطقين بها','https://arabic.ahmedchoices.com/'],['اختبار فارك','اكتشف أسلوبك في التعلّم','https://ahmedchoices.com/vark.html'],['مجلة أغورا','مقالات وأقلام القرّاء','https://ahmedchoices.com/agora/']];
 const SUBS={
+ how(){const C=[['اليوم الأول','تراها وتسمعها وتكتب معناها'],['بعد يوم','تختار معناها'],['بعد 3 أيام','تكمل بها جملة'],['بعد أسبوع','تسمعها وتكتبها'],['بعد أسبوعين','تكتبها من معناها العربي'],['بعد شهر','تكتبها في جملة ناقصة، فتصير متقنة']];
+  return subbar('كيف تتعلّم هنا؟')+`<div class="pad"><p style="font-size:1.15rem">الذاكرة تنسى ما لا يتكرر. لذلك تعود إليك كل كلمة في وقت مدروس، ويصعب سؤالها كلما ثبتت.</p>
+  <div class="card"><h2>رحلة الكلمة الواحدة</h2><ol class="way">${C.map((x,i)=>`<li><svg viewBox="-34 -62 68 68" aria-hidden="true"><circle cy="-28" r="33" fill="var(--sky2)"/>${sprout(0,0,.5+i*.13)}</svg><span><b>${x[0]}</b>${x[1]}</span></li>`).join('')}</ol><p class="note">وإن أخطأت فلا بأس: تعود إليك في آخر الجلسة، ثم غداً بسؤال أسهل.</p></div>
+  <div class="card"><h2>يومك في ثلاث خطوات</h2><ol class="num"><li><b>راجع أولاً</b> ما حان وقته.</li><li><b>تعلّم حصتك</b> من الكلمات الجديدة. وما تعرفه تجاوزه بزر «أعرفها من قبل».</li><li><b>أنجز نشاط اليوم</b>: استماع أو قراءة أو كتابة، لترى كلماتك في الحياة.</li></ol><p>وفي نهاية الأسبوع اختبار قصير يريك ما ثبت.</p></div>
+  <div class="card"><h2>نصائح للتعلّم الذاتي</h2><ul class="num"><li><b>وقت ثابت:</b> اربط درسك بعادة يومية، مثل ما بعد صلاة العصر.</li><li><b>ردّد بصوتك:</b> اسمع الكلمة، ثم قلها بصوت مسموع. واستعن بالسلحفاة 🐢 إن كان النطق سريعاً.</li><li><b>لا تفتح الجواب مبكراً:</b> محاولة التذكر هي التي تثبّت الكلمة، حتى لو أخطأت.</li><li><b>إذا انقطعت:</b> ارجع وابدأ بالمراجعة. رحلتك تمتد وحدها، ولا يضيع ما تعلّمته.</li></ul></div>
+  <button class="b" ${A('home')}>إلى مهام اليوم</button></div>`},
  plan(){const p=S.profile,d=S._days||p.days;return subbar('خطتي')+`<div class="pad"><label class="f">اسمك<input id="s-name" value="${esc(p.name)}"></label>${step('s-goal','عدد الكلمات',p.goal,50,10)}${step('s-weeks','عدد الأسابيع',p.weeks,1,1)}${step('s-min','دقائق كل يوم',p.minutes,5,5)}
   <h2>أيام التعلّم</h2>${dayBtns(d,'s')}<label class="f">يوم اختبار الأسبوع<select id="s-test">${DAYS.map((x,i)=>`<option value="${i}" ${i===p.testDay?'selected':''}>${x}</option>`).join('')}</select></label>
   <label class="f">إذا تأخرت<select id="s-mode"><option value="extend">مدّد الرحلة</option><option value="catchup" ${p.mode==='catchup'?'selected':''}>وزّع المتأخر على الأيام القادمة</option></select></label><button class="b" ${A('saveplan')}>احفظ</button></div>`},
@@ -400,17 +412,31 @@ function vSession(){
   const right=md==='mean'?w.m:w.w,ttl={mean:'ما معناها؟',word:'اختر الكلمة',gap:'أكمل الجملة',hear:'اسمع واكتب',recall:'اكتبها بالإنجليزية',gapw:'اكتب الكلمة الناقصة'}[md];
   const hint=[...w.w].map((x,i)=>i&&/[a-z]/i.test(x)?'_':x).join(' ');
   const top=md==='mean'?`<div class="w">${esc(w.w)}</div>${snd}`:md==='hear'?`${sr(`<button class="big" ${A('say',w.w)} aria-label="اسمع الكلمة">${I.snd}</button>`,w.w)}${w.m?`<div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:''}`:md==='gap'||md==='gapw'?`<div class="sen">${gap(e,w.w)}</div><div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:`<div class="mean">${esc(w.m)}</div>${md==='recall'?`<div class="hint" aria-label="تبدأ بحرف ${esc(w.w[0])}، وعدد حروفها ${w.w.length}">${esc(hint)}</div>`:''}`;
+  const tp=tip(isT?'e':typed?(S.tips?.r?'t':'r'):'r');
   const ex=e||exOf(w),fb=dn?`<div class="fb ${q.ok?'':'no'}" role="status"><b>${q.ok?'إجابة صحيحة':'الصحيح:'}</b>${md==='mean'&&q.ok?'':`<p><b class="en" style="font-size:1.25rem">${esc(w.w)}</b> · ${esc(w.m)}</p>`}${ex?`<p class="en">${esc(ex)}</p>`:''}${md==='mean'?'':`${sr(`<button class="snd" ${A('say',ex||w.w)}>${I.snd}اسمع</button>`,ex||w.w,0)}`}</div>`:'';
-  return`<div class="ses">${head}<div class="sb"><p class="c m"><b>${ttl}</b></p><div class="lw" style="background:var(--${isT?'sun2':'sky2'})">${top}</div>
+  return`<div class="ses">${head}<div class="sb">${typed?'':tp}<p class="c m"><b>${ttl}</b></p><div class="lw" style="background:var(--${isT?'sun2':'sky2'})">${top}</div>
    ${typed?`<input id="a-in" dir="ltr" lang="en" style="text-align:center;font-size:1.4rem;font-weight:700;min-height:64px" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${esc(q.draft||'')}" aria-label="اكتب الكلمة بالإنجليزية" ${dn?'readonly':''}>${q.near&&!dn?`<p class="c" role="status" style="color:var(--or)"><b>قريبة جداً. راجع حروفها وحاول مرة أخرى.</b></p>`:''}`
-    :q.opts.map(m=>`<button class="opt ${md==='mean'?'':'en'} ${dn?m===right?'r':m===q.pick?'x':'':''}" ${dn?'disabled':''} ${A('pick',m)}>${esc(m)}</button>`).join('')}${fb}</div>
+    :q.opts.map(m=>`<button class="opt ${md==='mean'?'':'en'} ${dn?m===right?'r':m===q.pick?'x':'':''}" ${dn?'disabled':''} ${A('pick',m)}>${esc(m)}</button>`).join('')}${fb}${typed?tp:''}</div>
    <div class="sf">${dn?`<button class="b" ${A('pnext')}>التالي</button>`:typed?`<button class="b" ${A('check')}>تحقّق</button><button class="b t" ${A('giveup')}>لا أذكرها</button>`:isT?'':`<button class="b t" ${A('giveup')}>لا أذكرها</button>`}</div></div>`}
 function vDone(){const q=Q,n=q.n0-(q.kind==='learn'?q.n0-q.ids.length:0);
   return`<div class="end"><div class="pic">${scene(plan().pct,195)}</div><div><h1>أحسنت!</h1><p>${q.kind==='learn'?`${n?`تعلّمت ${nW(n)}، وكبرت شجرتك.`:'لم تبق كلمات جديدة في قائمتك.'}${q.skip?` وتجاوزت ${nW(q.skip)} تعرفها.`:''}`:q.kind==='review'?`راجعت ${nW(n)}. ${q.missed?`ثبتت ${q.known}، وتعود إليك ${q.missed} غداً.`:'أجبت عنها كلها!'}`:`نتيجتك ${q.known} من ${n}.${q.missed?' وما نسيته تراجعه غداً.':''}`}</p><button class="b" ${A('exit')}>تابع</button></div></div>`}
 
+/* ===== التعريف بالطريقة ===== */
+const sky=b=>`<svg viewBox="0 0 390 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="-200" y="-300" width="790" height="920" fill="#E3F4FA"/><path d="M-200 262Q90 214 210 246T590 226V620H-200z" fill="var(--h1)"/><path d="M-200 292Q110 262 230 284T590 268V620H-200z" fill="var(--h2)"/></svg><svg viewBox="0 0 390 300" preserveAspectRatio="xMidYMax meet" style="height:calc(100% - 30px)" aria-hidden="true">${b}</svg>`;
+const sprout=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0V-26" stroke="var(--bark)" stroke-width="5" stroke-linecap="round"/><circle cx="-9" cy="-30" r="10" fill="var(--leaf)"/><circle cx="9" cy="-31" r="10" fill="var(--leaf2)"/><circle cy="-40" r="11" fill="var(--leaf)"/></g>`;
+const tx=(x,y,t,z=16,c='var(--ink)')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" font-weight="800" fill="${c}">${t}</text>`;
+const INTRO=[
+ ['تعلّم قليلاً كل يوم','كلمات معدودة تسمعها وتفهمها ثم تكتبها. القليل الدائم يثبت أكثر من الكثير المنقطع.',()=>sky(`<g><rect x="95" y="82" width="200" height="132" rx="26" fill="#fff"/>${tx(195,134,'water',34)}${tx(195,176,'ماء',26,'var(--g)')}</g><circle cx="95" cy="92" r="27" fill="var(--sun)"/><g transform="translate(80 77) scale(1.25)" fill="none" stroke="#3A2A00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.500 8.500a5 5 0 0 1 0 7"/></g><circle cx="295" cy="208" r="27" fill="var(--g)"/><path d="M283 209l8 8 16-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`)],
+ ['راجع قبل أن تنسى','تعود إليك الكلمة بعد يوم، ثم 3 أيام، ثم أسبوع، ثم أسبوعين، ثم شهر. وفي كل مرة تثبت أكثر.',()=>sky(`<path d="M340 212Q195 172 50 212" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>${[[336,211,.55,'يوم'],[268,197,.8,'3 أيام'],[196,192,1.1,'أسبوع'],[124,197,1.45,'أسبوعان'],[54,211,1.85,'شهر']].map(([x,y,k,t])=>sprout(x,y,k)+`<circle cx="${x}" cy="${y}" r="7" fill="var(--sun)"/>`+tx(x,y+30,t,15)).join('')}`)],
+ ['أنت تقود رحلتك','تختار هدفك ووقتك وكلماتك. والتطبيق يقسّمها على أيامك، ويختبرك، ويصحّح لك.',()=>sky(`<path d="M250 330C150 290 330 262 232 236S180 196 196 168" fill="none" stroke="#FFF4D2" stroke-width="24" stroke-linecap="round"/><path d="M196 170V78" stroke="var(--bark)" stroke-width="7" stroke-linecap="round"/><path d="M199 80h74l-17 22 17 22h-74z" fill="var(--or)"/>${tx(230,109,'هدفي',17,'#fff')}${sprout(96,236,1.9)}`)]];
+/* تلميح يظهر مرة واحدة في وقته */
+const TIPS={r:'هذه كلمات تعلّمتها من قبل، عادت إليك قبل أن تنساها. كل مراجعة تثبّتها أكثر.',t:'صار السؤال أصعب لأن الكلمة بدأت تثبت. وكتابتها من ذاكرتك أقوى من اختيارها.',e:'هذا اختبار قصير لكلمات أسبوعك. ليس للدرجة، بل لتعرف ما يحتاج إلى مراجعة.'};
+function tip(k){if(!Q.tip||Q.tip.i!==Q.i){S.tips=S.tips||{};if(!S.tips[k]){S.tips[k]=1;Q.tip={k,i:Q.i}}}
+  return Q.tip&&Q.tip.i===Q.i?`<div class="tip">${I.leaf}<p>${TIPS[Q.tip.k]}</p></div>`:''}
 /* ===== البداية: شاشة لكل سؤال ===== */
 const calc=()=>{const g=+OB.goal||0,w=Math.max(1,+OB.weeks||1),d=OB.days.length;return`<b>${nW(Math.ceil(g/(w*d)))} في اليوم</b><br>${cnt(d,'يوم واحد','يومان','أيام','يوماً')} في الأسبوع، لمدة ${cnt(w,'أسبوع واحد','أسبوعين','أسابيع','أسبوعاً')}`};
 function vOB(){const o=OB,n=o.step;
+  if(!n&&o.in!=null){const[t,d,p]=INTRO[o.in];return`<div class="end"><div class="pic">${p()}<button class="skip" ${A('obskip')}>تخطَّ</button></div><div><div class="dots" style="flex:none" aria-label="البطاقة ${o.in+1} من 3">${[0,1,2].map(i=>`<i class="${i===o.in?'on':''}"></i>`).join('')}</div><h1>${t}</h1><p style="min-height:5.1em">${d}</p><button class="b" ${A('obnext')}>${o.in<2?'التالي':'فهمت، لنبدأ'}</button></div></div>`}
   if(!n)return`<div class="end"><div class="pic">${scene(.7,195)}</div><div><h1>رحلة التعلّم الذاتي</h1><p>كلمات قليلة كل يوم، ومراجعة في وقتها، وشجرة تكبر معك.</p><button class="b" ${A('obnext')}>ابدأ رحلتي</button>${o.re?`<button class="b t" ${A('obcancel')}>رجوع</button>`:`<button class="b t" ${A('trydemo')}>جرّب قبل أن تبدأ</button>`}</div></div>`;
   const pg={1:`<h1>ما اسمك؟</h1><p class="m">لنناديك به في رحلتك.</p><input id="u-name" value="${esc(o.name)}" autocomplete="given-name" enterkeyhint="next" placeholder="اسمك" aria-label="اسمك" style="font-size:1.3rem;min-height:66px">`,
    2:`<h1>ما هدفك؟</h1>${TEMPLATES.map(x=>`<button class="pick" ${A('tpl',x.id)} aria-pressed="${o.tpl===x.id}"><b>${x.t}</b><span class="m">${x.d}</span></button>`).join('')}<div class="sum"><p id="calc">${calc()}</p>${o.ed?'':`<button ${A('edit')}>تعديل</button>`}</div>${o.ed?step('u-goal','عدد الكلمات',o.goal,50,10)+step('u-weeks','عدد الأسابيع',o.weeks,1,1)+step('u-minutes','دقائق كل يوم',o.minutes,5,5):''}`,
@@ -435,7 +461,7 @@ dlg.addEventListener('close',()=>SH=null);dlg.addEventListener('click',e=>{if(e.
 /* ===== العرض ===== */
 let LAST='';const POS={};
 function render(){
-  const v=$('view'),key=OB?'ob'+OB.step:Q?'q':SUB||TAB,moved=key!==LAST;
+  const v=$('view'),key=OB?'ob'+OB.step+(OB.step?'':OB.in??'w'):Q?'q':SUB||TAB,moved=key!==LAST;
   if(moved&&LAST)POS[LAST]=v.scrollTop;const keep=v.scrollTop,sb=v.querySelector('.sb')?.scrollTop||0;
   v.innerHTML=OB?vOB():Q?Q.i>=Q.ids.length?vDone():vSession():SUB?SUBS[SUB]():{today:vToday,words:vWords,road:vRoad,more:vMore}[TAB]();
   v.className=moved&&LAST?Q?'up':SUB||OB?'push':'fade':'';if(moved&&LAST){void v.offsetWidth}
@@ -464,8 +490,8 @@ function calTimes(){const p=S.profile,[h,m]=(p.time||'16:30').split(':').map(Num
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'نُسخ')}catch(e){toast('تعذّر النسخ في هذا المتصفح')}}
 function restore(txt){try{const n=JSON.parse(txt);if(!n.profile||!Array.isArray(n.words)||!n.log||!Array.isArray(n.tests)||!Array.isArray(n.rhythm))throw 0;S=n;save();SUB=null;TAB='today';render();toast('استُعيدت رحلتك')}catch(e){toast('هذه ليست نسخة كاملة من الرحلة')}}
 /* زر الرجوع في الجوال يغلق الطبقة العليا كما في التطبيقات */
-function goBack(){if(dlg.open){dlg.close();return 1}ANIM='back';if(OB){grab();if(OB.step){OB.step--;render();return 1}if(OB.re){OB=null;render();return 1}return 0}if(Q){Q=null;render();return 1}if(SUB){delete S._days;SUB=null;render();return 1}if(TAB!=='today'){TAB='today';render();return 1}return 0}
-let ARM=false;const layered=()=>dlg.open||(OB?OB.step||OB.re:Q||SUB||TAB!=='today');
+function goBack(){if(dlg.open){dlg.close();return 1}ANIM='back';if(OB){grab();if(OB.step){OB.step--;render();return 1}if(OB.in!=null){OB.in=OB.in?OB.in-1:null;render();return 1}if(OB.re){OB=null;render();return 1}return 0}if(Q){Q=null;render();return 1}if(SUB){delete S._days;SUB=null;render();return 1}if(TAB!=='today'){TAB='today';render();return 1}return 0}
+let ARM=false;const layered=()=>dlg.open||(OB?OB.step||OB.re||OB.in!=null:Q||SUB||TAB!=='today');
 const arm=()=>{if(!EMBED&&!ARM&&layered())try{history.pushState({r:1},'');ARM=true}catch(e){}};
 if(!EMBED)addEventListener('popstate',()=>{ARM=false;goBack()?arm():history.back()});
 
@@ -473,7 +499,7 @@ const daysOf=g=>g==='u'?OB.days:(S._days=S._days||[...S.profile.days]);
 const num=(id,min,old)=>Math.max(min,Math.round(+val(id))||old);
 const ACT={
  tab(v){if(v===TAB){$('view').scrollTo({top:0,behavior:'smooth'});return 1}TAB=v},back(){goBack();return 1},exit(){Q=null;ANIM='back'},close(){dlg.close();return 1},
- sub(v){SUB=v},seg(v){SEG=v;render();if(v==='road')center();return 1},fk(v){FK=v},
+ sub(v){SUB=v},home(){SUB=null;TAB='today'},seg(v){SEG=v;render();if(v==='road')center();return 1},fk(v){FK=v},
  mode(v){S.profile.mode=v;save()},rescue(){S.rescue=TODAY();save()},
  review(){startQ('review',plan().due.sort((x,y)=>x.st-y.st).map(w=>w.id));return 1},
  learn(){startQ('learn',S.words.filter(w=>w.s==='new').slice(0,plan().todo).map(w=>w.id));return 1},
@@ -497,7 +523,8 @@ const ACT={
  giveup(){if($('a-in'))Q.draft=val('a-in');Q.ok=false},pnext(){grade(Q.ok)},
  setup(){dlg.open&&dlg.close();SUB=null;OB={step:0,re:1,...newOB()}},obcancel(){OB=null;ANIM='back'},trydemo(){OB=null;S=demo();TAB='today'},obback(){goBack();return 1},
  tpl(v){grab();const x=TEMPLATES.find(z=>z.id===v);Object.assign(OB,{tpl:v,goal:x.goal,weeks:x.weeks,minutes:x.minutes,src:v==='school'?'mine':'ready'})},edit(){grab();OB.ed=1},src(v){grab();OB.src=v},
- obnext(){grab();const o=OB;if(o.step===1&&!o.name.trim()){toast('اكتب اسمك أولاً');$('u-name').focus();return 1}if(o.step<4){o.step++;return}
+ obskip(){OB.step=1},
+ obnext(){grab();const o=OB;if(!o.step&&!o.re&&(o.in??-1)<2){o.in=(o.in??-1)+1;return}if(o.step===1&&!o.name.trim()){toast('اكتب اسمك أولاً');$('u-name').focus();return 1}if(o.step<4){o.step++;return}
   const old=S;S=fresh({name:o.name.trim(),start:TODAY(),goal:Math.max(10,+o.goal||100),weeks:Math.max(1,+o.weeks||10),minutes:Math.max(5,+o.minutes||30),days:[...o.days],time:o.time||'16:30',anchor:o.anchor||'',witness:o.witness||'',mode:'extend',testDay:o.days.includes(4)?4:o.days[o.days.length-1]});
   if(o.src==='ready'){S.profile.goal=Math.min(S.profile.goal,PACK.length);S.profile.pack=1;topUp(S.profile.goal)}else{const l=parseWords(o.words);if(!l.length){S=old;toast('اكتب كلمة واحدة على الأقل');return 1}S.words=l.map(([w,m])=>mkWord(S,w,m))}save();OB=null;TAB='today';FILTER='';FK='all';toast(`أهلاً ${S.profile.name}، بدأت رحلتك`);setTimeout(confetti,250)},
  stp(id,b){const e=$(id);e.value=Math.max(+e.min,(+e.value||0)+ +b.dataset.d);if(OB){grab();$('calc').innerHTML=calc()}return 1},
@@ -520,6 +547,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='f-in'){FILTER=e.target.value;$('wl').innerHTML=wlist()}else if(OB&&/^u-/.test(i)){grab();if($('calc'))$('calc').innerHTML=calc()}});
 document.addEventListener('change',async e=>{if(e.target.id==='bkf'&&e.target.files[0])restore(await e.target.files[0].text())});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const k={'m-in':'learned','a-in':Q?.ok!=null?'pnext':'check','u-name':'obnext'}[e.target.id];if(k){e.preventDefault();document.querySelector(`[data-act="${k}"]`).click()}});
+addEventListener('resize',()=>{const a=document.activeElement;if(a&&/^[am]-in$/.test(a.id))a.scrollIntoView({block:'center'})});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!OB&&!Q&&!SUB&&!dlg.open&&TAB==='today')render()});
 if(!EMBED&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
