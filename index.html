@@ -340,7 +340,7 @@ function vToday(){
   const tick=`<span class="tick">${I.check}تمّ</span>`;
   const newMeta=p.quota===0?'لا كلمات جديدة اليوم':newDone?`أنجزت ${p.today} كلمات اليوم`:p.todo===0&&p.newLeft===0?'نفدت كلماتك، أضف قائمة جديدة':`${p.todo} كلمات من حصة اليوم`;
   return`${header(p)}${demoBanner()}
-  <div><h1>${greet}، ${esc(pr.name)}</h1><p class="muted">${QUOTES[new Date().getDate()%QUOTES.length]}</p></div>
+  <div><h1>${S.demo?`${greet} أيها المتعلم المجرب`:`${greet}، ${esc(pr.name)}`}</h1><p class="muted">${QUOTES[new Date().getDate()%QUOTES.length]}</p></div>
   <section class="hero"><div class="scene">${scene(p.pct)}</div>
    <div class="hero-body">
     <div class="row" style="justify-content:space-between"><span class="chip mint">${stage(p.pct)}</span><span class="chip gold">سلسلتك ${st} ${st===1?'يوم':st===2?'يومان':st<=10?'أيام':'يوماً'}</span></div>
