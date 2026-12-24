@@ -104,16 +104,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--g);outline:0}textarea
 .sh{flex:none;display:flex;align-items:center;gap:14px;padding:calc(12px + var(--st)) 18px 8px}.sh .pg{flex:1}
 .sb{flex:1;overflow-y:auto;padding:12px 18px 18px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
 .sf{flex:none;padding:12px 18px calc(18px + var(--sb));display:flex;flex-direction:column;gap:10px}
-.fc{flex:1;min-height:270px;perspective:1200px;border-radius:30px;width:100%}
-.fc>span{display:grid;height:100%;transform-style:preserve-3d;transition:transform .45s}.fc.f>span{transform:rotateY(180deg)}
-.fc>span>span{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;border-bottom:8px solid var(--sky)}
-.fc>span>span+span{transform:rotateY(180deg);border-color:var(--h2);background:#fff}
 .w{font-size:clamp(2.2rem,11vw,3.1rem);font-weight:800;line-height:1.3;direction:ltr;overflow-wrap:anywhere}.mean{font-size:1.9rem;font-weight:800;color:var(--g);line-height:1.5}
 .lw{background:var(--or2);border-radius:28px;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 .snd{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 20px;border-radius:99px;background:#fff;color:var(--g);font-weight:800}.snd svg{width:24px;height:24px}
 .opt{min-height:62px;padding:8px 18px;font-size:1.1rem;width:100%}.opt.r{background:var(--g2);border-color:var(--g);color:var(--g)}.opt.x{background:var(--bad2);border-color:var(--bad);color:var(--bad)}
 .end{height:100%;display:flex;flex-direction:column}.end .pic{flex:1;min-height:240px;position:relative}.end .pic svg{position:absolute;inset:0;width:100%;height:100%}.end>div:last-child{background:var(--bg);border-radius:30px 30px 0 0;margin-top:-30px;position:relative;padding:26px 22px calc(22px + var(--sb));display:flex;flex-direction:column;gap:14px;text-align:center}
 .dots{display:flex;gap:6px;flex:1;justify-content:center}.dots i{height:8px;width:8px;border-radius:9px;background:#CADBC9;transition:.25s}.dots .on{width:28px;background:var(--g)}
+.big{width:104px;height:104px;border-radius:50%;background:#fff;color:var(--g);display:grid;place-items:center}.big svg{width:50px;height:50px}
+.sen{direction:ltr;font-size:1.4rem;font-weight:700;line-height:1.7}.sen u{text-decoration-thickness:3px;text-underline-offset:5px;color:var(--or)}.hint{direction:ltr;font-size:1.6rem;font-weight:800;color:var(--or);white-space:pre-wrap}
+.fb{background:var(--g2);border-radius:20px;padding:12px 16px;text-align:center}.fb.no{background:var(--bad2)}
 /* نافذة سفلية */
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:520px;max-height:88dvh;background:var(--bg);color:var(--ink);border-radius:30px 30px 0 0;overflow-y:auto;scrollbar-width:none}
 dialog::backdrop{background:rgba(29,58,49,.38)}dialog>div{padding:10px 20px calc(24px + var(--sb));display:flex;flex-direction:column;gap:16px}.grab{width:46px;height:5px;border-radius:9px;background:#C3D3C3;margin:0 auto}
@@ -179,7 +178,7 @@ function demo(){
     while(n<4&&i<44){const w=s.words[i++];n++;const age=diff(d,t);
       w.s='learning';w.on=d;w.st=age>12?3:age>6?2:age>2?1:0;
       w.due=add(t,i%4===0?0:1+Math.floor(R()*5));
-      if(w.st===3&&i%3===0){w.s='mastered';w.due=null}}
+      if(w.st===3&&i%3===0){w.s='mastered';w.due=null}if(i===4||i===8){w.s='learning';w.st=i===4?4:3;w.due=t}}
     s.log[d]={n,r:3+Math.floor(R()*7),a:R()>.2?1:0};
   }
   s.tests=[{date:add(start,4),week:1,score:18,total:20},{date:add(start,11),week:2,score:13,total:16}];
@@ -231,6 +230,17 @@ function newOB(){return{name:'',tpl:'t1000',goal:1000,weeks:20,minutes:30,days:[
 const EX=new Map([...Object.entries(typeof EXTRA==='undefined'?{}:EXTRA),...PACK.map(x=>[x[0].toLowerCase(),x[2]])]),exOf=w=>w.x||EX.get(w.w.toLowerCase())||'';
 function topUp(n){const seen=new Set(S.words.map(w=>w.w.toLowerCase()));let k=0;for(const[w,m]of PACK){if(k>=n)break;if(seen.has(w.toLowerCase()))continue;S.words.push(mkWord(S,w,m));k++}return k}
 const same=(a,m)=>{const x=norm(a);return!!x&&[m,...m.split(/[\/،()]/)].some(y=>norm(y)===x)};
+/* المراجعة تتدرّج مع ثبات الكلمة: اختيار، ثم إكمال جملة، ثم إملاء، ثم استحضار من العربية */
+const parts=m=>m.split(/[\/،()]/).map(norm).filter(Boolean),clash=(a,b)=>{const y=parts(b);return parts(a).some(x=>y.includes(x))};
+const wre=w=>new RegExp('(^|[^A-Za-z])('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![A-Za-z])','i');
+const cloze=w=>[w.x,EX.get(w.w.toLowerCase())].find(e=>e&&wre(w.w).test(e))||'';
+const gap=(e,w)=>esc(e).replace(new RegExp(wre(esc(w)).source,'gi'),(_,a)=>a+'<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>');
+const pickN=(a,n)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+const pool=()=>{const o=new Map();for(const x of S.words)if(x.m)o.set(x.w.toLowerCase(),[x.w,x.m]);for(const x of PACK)if(!o.has(x[0]))o.set(x[0],x);return[...o.values()]};
+function options(w,k){const out=[];for(const x of pickN(pool(),1e4)){if(x[0].toLowerCase()===w.w.toLowerCase()||clash(x[1],w.m)||out.some(o=>clash(o[1],x[1])))continue;out.push(x);if(out.length===3)break}return pickN([[w.w,w.m],...out],4).map(x=>x[k])}
+const modeOf=w=>{if(!w.m)return'hear';if(Q.again?.includes(w.id)&&Q.i>=Q.n0)return'mean';const e=cloze(w);return['mean',e?'gap':'word','hear','recall',e?'gapw':'recall'][Math.min(4,w.st)]};
+const eng=x=>String(x).toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+function dist(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
 const $=i=>document.getElementById(i),val=i=>{const e=$(i);return e?e.value:''};
 const cnt=(n,a,b,c,d)=>n===1?a:n===2?b:n>=3&&n<=10?`${n} ${c}`:`${n} ${d}`;
 const nW=n=>n===0?'0 كلمة':cnt(n,'كلمة واحدة','كلمتان','كلمات','كلمة'),nD=n=>n===0?'0 يوم':cnt(n,'يوم واحد','يومان','أيام','يوماً'),nM=n=>cnt(n,'دقيقة','دقيقتان','دقائق','دقيقة');
@@ -367,19 +377,24 @@ function vSession(){
   const q=Q,w=S.words.find(x=>x.id===q.ids[q.i]),head=`<div class="sh"><button class="ib" ${A('exit')} aria-label="إنهاء">${I.x}</button><div class="pg"><i style="width:${Math.max(4,q.i/q.ids.length*100)}%"></i></div><b>${q.i+1}/${q.ids.length}</b></div>`;
   const snd=`<button class="snd" ${A('say',w.w)}>${I.snd}اسمع</button>`;
   if(q.kind==='learn'){const ex=exOf(w),box=ex?`<div class="exb"><p class="en" style="font-weight:700;font-size:1.15rem">${esc(ex)}</p><button class="lnk" ${A('say',ex)}>اسمع المثال</button></div>`:'';
-    if(w.m&&!q.write)return`<div class="ses">${head}<div class="sb"><p class="c m"><b>1. اقرأ واسمع</b></p><div class="lw" style="padding-block:30px"><div class="w">${esc(w.w)}</div><div class="mean">${esc(w.m)}</div>${snd}</div>${box}</div><div class="sf"><button class="b" ${A('towrite')}>التالي: اكتب معناها</button></div></div>`;
+    if(w.m&&!q.write)return`<div class="ses">${head}<div class="sb"><p class="c m"><b>1. اقرأ واسمع</b></p><div class="lw" style="padding-block:30px"><div class="w">${esc(w.w)}</div><div class="mean">${esc(w.m)}</div>${snd}</div>${box}</div><div class="sf"><button class="b" ${A('towrite')}>التالي: اكتب معناها</button><button class="b l" ${A('known')}>أعرفها من قبل</button></div></div>`;
     return`<div class="ses">${head}<div class="sb"><p class="c m"><b>${w.m?'2. اكتب المعنى':'اكتب معناها'}</b></p><div class="lw"><div class="w">${esc(w.w)}</div>${snd}</div>
     <input id="m-in" autocomplete="off" enterkeyhint="done" value="${esc(q.draft??'')}" placeholder="المعنى بالعربية" aria-label="المعنى بالعربية" ${q.reveal?'readonly':''}>
     ${q.reveal?`<div class="note" role="status"><p>المعنى: <b>${esc(w.m)}</b></p><p class="s">إن كان جوابك قريباً منه فلا بأس. وستراجعها غداً.</p></div>`:w.m?'':'<p class="m">هذه من كلماتك، ولم تضف معناها بعد. ابحث عنها في القاموس.</p>'}</div>
     <div class="sf"><button class="b" ${A('learned')}>${q.reveal?'تابع':w.m?'تحقّق':'احفظ'}</button>${w.m&&!q.reveal?`<button class="b t" ${A('reveal')}>نسيت المعنى</button>`:''}</div></div>`}
-  if(q.kind==='test'&&w.m){
-    if(!q.opts)q.opts=[w.m,...[...new Set([...S.words.map(x=>x.m),...SAMPLE.map(x=>x[1])])].filter(m=>m&&m!==w.m).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
-    const k=q.pick;return`<div class="ses">${head}<div class="sb"><div class="lw" style="background:var(--sun2)"><div class="w">${esc(w.w)}</div>${snd}</div><p class="c"><b>ما معناها؟</b></p>${q.opts.map(m=>`<button class="opt ${k!=null?m===w.m?'r':m===k?'x':'':''}" ${k!=null?'disabled':''} ${A('pick',m)}>${esc(m)}</button>`).join('')}</div>
-    <div class="sf">${k!=null?`<p class="c" role="status"><b>${k===w.m?'إجابة صحيحة':`الصحيح: ${esc(w.m)}`}</b></p>`:''}<button class="b" ${A('pnext')} ${k==null?'disabled':''}>التالي</button></div></div>`}
-  return`<div class="ses">${head}<div class="sb"><button class="fc ${q.reveal?'f':''}" ${A('flip')} aria-label="${q.reveal?esc(w.m):'اقلب البطاقة'}"><span><span aria-hidden="${!!q.reveal}"><span class="w">${esc(w.w)}</span><span class="m">قل معناها، ثم اضغط لتقلب البطاقة</span></span><span aria-hidden="${!q.reveal}"><span class="en" style="font-weight:700;font-size:1.3rem">${esc(w.w)}</span><span class="mean">${esc(w.m||'لم تكتب معنى لها بعد')}</span>${exOf(w)?`<span class="en m">${esc(exOf(w))}</span>`:''}</span></span></button><div class="c">${snd}</div></div>
-   <div class="sf">${q.reveal?`<div class="two"><button class="b" ${A('grade',1)}>عرفتها</button><button class="b d" ${A('grade',0)}>نسيتها</button></div>`:`<button class="b" ${A('flip')}>أظهر المعنى</button>`}</div></div>`}
-function vDone(){const q=Q,n=q.ids.length;
-  return`<div class="end"><div class="pic">${scene(plan().pct,195)}</div><div><h1>أحسنت!</h1><p>${q.kind==='learn'?`تعلّمت ${nW(n)}، وكبرت شجرتك.`:q.kind==='review'?`راجعت ${nW(n)}: عرفت ${q.known} ونسيت ${q.missed}.`:`نتيجتك ${q.known} من ${n}.${q.missed?' وما نسيته تراجعه غداً.':''}`}</p><button class="b" ${A('exit')}>تابع</button></div></div>`}
+  const isT=q.kind==='test';if(!q.md)q.md=isT?'mean':modeOf(w);
+  const md=q.md,typed=['hear','recall','gapw'].includes(md),dn=q.ok!=null,e=cloze(w);
+  if(!typed&&!q.opts)q.opts=options(w,md==='mean'?1:0);
+  const right=md==='mean'?w.m:w.w,ttl={mean:'ما معناها؟',word:'اختر الكلمة',gap:'أكمل الجملة',hear:'اسمع واكتب',recall:'اكتبها بالإنجليزية',gapw:'اكتب الكلمة الناقصة'}[md];
+  const hint=[...w.w].map((x,i)=>i&&/[a-z]/i.test(x)?'_':x).join(' ');
+  const top=md==='mean'?`<div class="w">${esc(w.w)}</div>${snd}`:md==='hear'?`<button class="big" ${A('say',w.w)} aria-label="اسمع الكلمة">${I.snd}</button>${w.m?`<div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:''}`:md==='gap'||md==='gapw'?`<div class="sen">${gap(e,w.w)}</div><div class="mean" style="font-size:1.35rem">${esc(w.m)}</div>`:`<div class="mean">${esc(w.m)}</div>${md==='recall'?`<div class="hint" aria-label="تبدأ بحرف ${esc(w.w[0])}، وعدد حروفها ${w.w.length}">${esc(hint)}</div>`:''}`;
+  const ex=e||exOf(w),fb=dn?`<div class="fb ${q.ok?'':'no'}" role="status"><b>${q.ok?'إجابة صحيحة':'الصحيح:'}</b>${md==='mean'&&q.ok?'':`<p><b class="en" style="font-size:1.25rem">${esc(w.w)}</b> · ${esc(w.m)}</p>`}${ex?`<p class="en">${esc(ex)}</p>`:''}${md==='mean'?'':`<button class="lnk" ${A('say',ex||w.w)}>اسمع</button>`}</div>`:'';
+  return`<div class="ses">${head}<div class="sb"><p class="c m"><b>${ttl}</b></p><div class="lw" style="background:var(--${isT?'sun2':'sky2'})">${top}</div>
+   ${typed?`<input id="a-in" dir="ltr" lang="en" style="text-align:center;font-size:1.4rem;font-weight:700;min-height:64px" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${esc(q.draft||'')}" aria-label="اكتب الكلمة بالإنجليزية" ${dn?'readonly':''}>${q.near&&!dn?`<p class="c" role="status" style="color:var(--or)"><b>قريبة جداً. راجع حروفها وحاول مرة أخرى.</b></p>`:''}`
+    :q.opts.map(m=>`<button class="opt ${md==='mean'?'':'en'} ${dn?m===right?'r':m===q.pick?'x':'':''}" ${dn?'disabled':''} ${A('pick',m)}>${esc(m)}</button>`).join('')}${fb}</div>
+   <div class="sf">${dn?`<button class="b" ${A('pnext')}>التالي</button>`:typed?`<button class="b" ${A('check')}>تحقّق</button><button class="b t" ${A('giveup')}>لا أذكرها</button>`:isT?'':`<button class="b t" ${A('giveup')}>لا أذكرها</button>`}</div></div>`}
+function vDone(){const q=Q,n=q.n0-(q.kind==='learn'?q.n0-q.ids.length:0);
+  return`<div class="end"><div class="pic">${scene(plan().pct,195)}</div><div><h1>أحسنت!</h1><p>${q.kind==='learn'?`${n?`تعلّمت ${nW(n)}، وكبرت شجرتك.`:'لم تبق كلمات جديدة في قائمتك.'}${q.skip?` وتجاوزت ${nW(q.skip)} تعرفها.`:''}`:q.kind==='review'?`راجعت ${nW(n)}. ${q.missed?`ثبتت ${q.known}، وتعود إليك ${q.missed} غداً.`:'أجبت عنها كلها!'}`:`نتيجتك ${q.known} من ${n}.${q.missed?' وما نسيته تراجعه غداً.':''}`}</p><button class="b" ${A('exit')}>تابع</button></div></div>`}
 
 /* ===== البداية: شاشة لكل سؤال ===== */
 const calc=()=>{const g=+OB.goal||0,w=Math.max(1,+OB.weeks||1),d=OB.days.length;return`<b>${nW(Math.ceil(g/(w*d)))} في اليوم</b><br>${cnt(d,'يوم واحد','يومان','أيام','يوماً')} في الأسبوع، لمدة ${cnt(w,'أسبوع واحد','أسبوعين','أسابيع','أسبوعاً')}`};
@@ -394,7 +409,7 @@ function grab(){if(!OB)return;for(const k of['name','goal','weeks','minutes','ti
 
 /* ===== النوافذ السفلية ===== */
 const SHEETS={
- word(){const w=S.words.find(z=>z.id===SH.id);return`<div class="c"><div class="w">${esc(w.w)}</div><button class="snd" ${A('say',w.w)}>${I.snd}اسمع</button></div><label class="f">المعنى<input id="e-m" value="${esc(w.m)}" placeholder="المعنى بالعربية"></label>${EX.get(w.w.toLowerCase())?`<div class="exb en" style="font-weight:700">${esc(EX.get(w.w.toLowerCase()))}</div>`:''}<label class="f">جملة من عندك (اختياري)<input id="e-x" dir="ltr" value="${esc(w.x)}" placeholder="اكتب جملة فيها ${esc(w.w)}"></label><p class="m c">${w.s==='learning'&&w.due?`المراجعة القادمة: ${w.due<=TODAY()?'اليوم':fmt(w.due)}`:w.s==='mastered'?'أتقنت هذه الكلمة.':'لم تصل إليها بعد.'}</p><button class="b" ${A('saveword')}>احفظ</button>`},
+ word(){const w=S.words.find(z=>z.id===SH.id);return`<div class="c"><div class="w">${esc(w.w)}</div><button class="snd" ${A('say',w.w)}>${I.snd}اسمع</button></div><label class="f">المعنى<input id="e-m" value="${esc(w.m)}" placeholder="المعنى بالعربية"></label>${EX.get(w.w.toLowerCase())?`<div class="exb en" style="font-weight:700">${esc(EX.get(w.w.toLowerCase()))}</div>`:''}<label class="f">جملة من عندك (اختياري)<input id="e-x" dir="ltr" value="${esc(w.x)}" placeholder="اكتب جملة فيها ${esc(w.w)}"></label>${w.s==='learning'?`<div class="c"><div class="dots" style="margin-bottom:6px" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i style="width:26px;${i<w.st?'background:var(--g)':''}"></i>`).join('')}</div>${w.k?'تعرفها من قبل، وسنتأكد منها.':`ثبتت ${w.st} من 5`}</div>`:''}<p class="m c">${w.s==='learning'&&w.due?`المراجعة القادمة: ${w.due<=TODAY()?'اليوم':fmt(w.due)}`:w.s==='mastered'?'أتقنت هذه الكلمة.':'لم تصل إليها بعد.'}</p><button class="b" ${A('saveword')}>احفظ</button>`},
  add(){return`<h2>أضف كلمات</h2><p class="m">كلمة في كل سطر، والمعنى بعد شرطة إن أردت.</p><textarea id="add-in" dir="auto" rows="6" aria-label="الكلمات" placeholder="brave - شجاع&#10;journey&#10;improve"></textarea><button class="b" ${A('addwords')}>أضف إلى رحلتي</button><button class="b l" ${A('addpack')}>أو أضف 50 كلمة جاهزة</button>`},
  act(){const r=S.rhythm[new Date().getDay()],d=S.log[TODAY()]?.a,u=/^https?:\/\//i.test(r.l)?r.l:'';return`<h2>نشاط ${DAYS[new Date().getDay()]}</h2><p style="font-size:1.2rem">${esc(r.a)}</p>${u?`<a class="b l" href="${esc(u)}" target="_blank" rel="noopener">افتح المصدر</a>`:''}<button class="b ${d?'l':''}" ${A('activity')}>${d?'لم أنجزه بعد':`أنجزته${I.ok}`}</button>`},
  week(){const w=SH.w,[a,b]=weekRange(w),ws=weekWords(w),o={day:'numeric',month:'long'};return`<h2>الأسبوع ${w}</h2><p class="m">${fmt(a,o)} إلى ${fmt(b,o)}</p>${ws.length?`<div class="wl">${ws.map(x=>`<div class="wi" style="grid-template-columns:12px 1fr 1fr"><i class="${x.s}"></i><b class="en" style="text-align:right">${esc(x.w)}</b><span>${esc(x.m)}</span></div>`).join('')}</div>`:`<p>${a>TODAY()?'محطة قادمة. كلماتها تظهر هنا حين تصل إليها.':'لا كلمات في هذا الأسبوع.'}</p>`}<button class="b l" ${A('close')}>إغلاق</button>`},
@@ -416,6 +431,8 @@ function render(){
   if(moved&&TAB==='road'&&!SUB&&!Q&&SEG==='road')center();LAST=key;
   const n=$('tabs');n.hidden=!!(OB||Q||SUB);n.innerHTML=[['today','اليوم'],['words','كلماتي'],['road','رحلتي'],['more','المزيد']].map(([k,l])=>`<button ${A('tab',k)} ${TAB===k?'aria-current="page"':''}><i>${I[k]}</i>${l}</button>`).join('');
   if(Q&&Q.i>=Q.ids.length&&!Q.party){Q.party=1;setTimeout(confetti,200)}
+  if(Q&&Q.ok!=null)v.querySelector('[data-act=pnext]')?.focus({preventScroll:true});if(Q&&Q.ok!=null){const f=v.querySelector('.fb');f&&f.scrollIntoView({block:'nearest'})}
+  if(Q&&Q.md&&Q.ok==null){const a=$('a-in');if(a){a.focus({preventScroll:true});if(Q.near)a.select()}if(Q.md==='hear'&&Q.said!==Q.i){Q.said=Q.i;const w=S.words.find(z=>z.id===Q.ids[Q.i]);setTimeout(()=>say(w.w),250)}}
   if(matchMedia('(hover:hover)').matches){const e=$('u-name')||$('m-in');if(e&&!e.value)e.focus({preventScroll:true})}
 }
 function center(){const e=$('now');if(e)$('view').scrollTop=Math.max(0,e.offsetTop-160)}
@@ -426,7 +443,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 function parseWords(text){const out=[],seen=new Set(S.words.map(w=>w.w.toLowerCase()));
   text.split(/\r?\n/).forEach(line=>{line=line.trim();if(!line)return;const m=line.match(/^(.+?)\s*(?:\t|\s[-–—]\s|[,،=|:])\s*(.*)$/);let w=(m?m[1]:line).trim(),mean=(m?m[2]:'').trim();
     w=w.replace(/^\d+[.)\-\s]+/,'').trim();if(!w||seen.has(w.toLowerCase()))return;seen.add(w.toLowerCase());out.push([w,mean])});return out}
-function startQ(kind,ids,extra){if(!ids.length){toast(kind==='review'?'لا مراجعة الآن. أحسنت!':'لا كلمات هنا الآن');return}Q={kind,ids,i:0,known:0,missed:0,reveal:false,draft:'',...extra};render()}
+function startQ(kind,ids,extra){if(!ids.length){toast(kind==='review'?'لا مراجعة الآن. أحسنت!':'لا كلمات هنا الآن');return}Q={kind,ids,i:0,n0:ids.length,again:[],known:0,missed:0,reveal:false,draft:'',...extra};render()}
 function dl(n,t,ty){if(EMBED){toast('حفظ الملفات يعمل في الموقع نفسه، لا في المعاينة');return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:ty+';charset=utf-8'}));a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function calTimes(){const p=S.profile,[h,m]=(p.time||'16:30').split(':').map(Number),d=new Date();d.setHours(h,m,0,0);
   for(let i=0;i<8&&(d<new Date()||!p.days.includes(d.getDay()));i++)d.setDate(d.getDate()+1);
@@ -446,22 +463,26 @@ const ACT={
  tab(v){if(v===TAB){$('view').scrollTo({top:0,behavior:'smooth'});return 1}TAB=v},back(){goBack();return 1},exit(){Q=null;ANIM='back'},close(){dlg.close();return 1},
  sub(v){SUB=v},seg(v){SEG=v;render();if(v==='road')center();return 1},fk(v){FK=v},
  mode(v){S.profile.mode=v;save()},rescue(){S.rescue=TODAY();save()},
- review(){startQ('review',plan().due.sort((x,y)=>x.due>y.due?1:-1).map(w=>w.id));return 1},
+ review(){startQ('review',plan().due.sort((x,y)=>x.st-y.st).map(w=>w.id));return 1},
  learn(){startQ('learn',S.words.filter(w=>w.s==='new').slice(0,plan().todo).map(w=>w.id));return 1},
  extra(){startQ('learn',S.words.filter(w=>w.s==='new').slice(0,5).map(w=>w.id));return 1},
  test(){const wk=Math.min(plan().week,S.profile.weeks);let ws=weekWords(wk);if(!ws.length)ws=weekWords(wk-1);startQ('test',ws.map(w=>w.id),{week:wk});return 1},
  act(){sheet('act');return 1},tree(){sheet('tree');return 1},activity(){const t=TODAY();S.log[t]=S.log[t]||{n:0,r:0,a:0};S.log[t].a=S.log[t].a?0:1;save();dlg.close();if(S.log[t].a)toast('أحسنت! أنجزت نشاط اليوم')},
  add(){sheet('add');return 1},word(v){sheet('word',{id:+v});return 1},week(v){sheet('week',{w:+v});return 1},
- saveword(){const w=S.words.find(z=>z.id===SH.id);w.m=val('e-m').trim();w.x=val('e-x').trim();save();dlg.close();toast('حُفظت')},
+ saveword(){const w=S.words.find(z=>z.id===SH.id);w.m=val('e-m').trim()||w.m;w.x=val('e-x').trim();save();dlg.close();toast('حُفظت')},
  addwords(){const l=parseWords(val('add-in'));if(!l.length){toast('لا كلمات جديدة في النص');return 1}l.forEach(([w,m])=>S.words.push(mkWord(S,w,m)));save();dlg.close();toast(`أضيفت ${nW(l.length)}`)},
  addpack(){const k=topUp(50);save();dlg.close();toast(k?`أضيفت ${nW(k)} بمعانيها`:'أضفت القائمة الجاهزة كلها')},
  say(v){say(v);return 1},
- flip(){Q.reveal=!Q.reveal;const f=document.querySelector('.fc');if(f){const s=document.querySelector('.sf');render();const n=document.querySelector('.fc');n.classList.toggle('f',!Q.reveal);void n.offsetWidth;n.classList.toggle('f',Q.reveal);return 1}},
  reveal(){Q.draft=val('m-in');Q.reveal=true},towrite(){Q.write=1;ANIM='next'},
+ known(){const t=TODAY(),w=S.words.find(z=>z.id===Q.ids[Q.i]),wait=S.words.filter(z=>z.k).length;w.s='learning';w.st=3;w.k=1;w.on=null;w.due=add(t,3+Math.floor(wait/10));bump('r');save();
+  Q.skip=(Q.skip||0)+1;Q.ids.splice(Q.i,1);const nx=S.words.find(z=>z.s==='new'&&!Q.ids.includes(z.id));if(nx)Q.ids.push(nx.id);ANIM='next';if(Q.skip===1)toast('جئناك بغيرها، وسنسألك عنها لاحقاً')},
  learned(){const t=TODAY(),w=S.words.find(z=>z.id===Q.ids[Q.i]),m=val('m-in').trim();
   if(!Q.reveal){if(!m){toast('اكتب المعنى أولاً');$('m-in').focus();return 1}if(w.m&&!same(m,w.m)){Q.draft=m;Q.reveal=true;return}if(w.m)toast('صحيح، أحسنت!')}
   if(!w.m)w.m=m;w.s='learning';w.st=0;w.on=t;w.due=add(t,1);bump('n');save();Q.i++;Q.reveal=false;Q.write=0;Q.draft='';ANIM='next'},
- pick(v){if(Q.pick==null)Q.pick=v},pnext(){const w=S.words.find(z=>z.id===Q.ids[Q.i]),ok=Q.pick===w.m;Q.pick=null;Q.opts=null;grade(ok)},grade(v){grade(v==='1')},
+ pick(v){if(Q.ok!=null)return 1;const w=S.words.find(z=>z.id===Q.ids[Q.i]);Q.pick=v;Q.ok=v===(Q.md==='mean'?w.m:w.w)},
+ check(){const w=S.words.find(z=>z.id===Q.ids[Q.i]),a=eng(val('a-in')),b=eng(w.w);if(!a){toast('اكتب الكلمة أولاً');$('a-in').focus();return 1}
+  Q.draft=val('a-in').trim();if(a===b)Q.ok=true;else if(!Q.near&&b.length>3&&dist(a,b)===1)Q.near=1;else Q.ok=false},
+ giveup(){if($('a-in'))Q.draft=val('a-in');Q.ok=false},pnext(){grade(Q.ok)},
  setup(){dlg.open&&dlg.close();SUB=null;OB={step:0,re:1,...newOB()}},obcancel(){OB=null;ANIM='back'},trydemo(){OB=null;S=demo();TAB='today'},obback(){goBack();return 1},
  tpl(v){grab();const x=TEMPLATES.find(z=>z.id===v);Object.assign(OB,{tpl:v,goal:x.goal,weeks:x.weeks,minutes:x.minutes,src:v==='school'?'mine':'ready'})},edit(){grab();OB.ed=1},src(v){grab();OB.src=v},
  obnext(){grab();const o=OB;if(o.step===1&&!o.name.trim()){toast('اكتب اسمك أولاً');$('u-name').focus();return 1}if(o.step<4){o.step++;return}
@@ -478,14 +499,15 @@ const ACT={
  ics(){const c=calTimes();dl('rihla.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ahmedchoices//rihla//AR','BEGIN:VEVENT','UID:rihla-'+Date.now()+'@ahmedchoices.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+c.a,'DTEND:'+c.b,c.r,'SUMMARY:وقت الإنجليزية','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:وقت الإنجليزية','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar');return 1},
  install(){if(INST){INST.prompt();INST=null}else sheet('install');return 1},'reset?'(){sheet('reset');return 1}};
 function done(){delete S._days;save();SUB=null;ANIM='back';toast('حُفظ')}
-function grade(ok){const t=TODAY(),w=S.words.find(z=>z.id===Q.ids[Q.i]);
-  if(Q.kind==='review'){if(ok){w.st++;if(w.st>=INTERVALS.length){w.s='mastered';w.due=null}else w.due=add(t,INTERVALS[w.st])}else{w.st=0;w.lp++;w.due=add(t,1);if(w.s==='mastered')w.s='learning'}bump('r')}
-  else if(!ok){w.st=0;w.lp++;w.s='learning';w.due=add(t,1)}
-  ok?Q.known++:Q.missed++;Q.i++;Q.reveal=false;ANIM='next';if(Q.kind==='test'&&Q.i>=Q.ids.length){S.tests.push({date:t,week:Q.week,score:Q.known,total:Q.ids.length});bump('r')}save()}
+function grade(ok){const t=TODAY(),id=Q.ids[Q.i],w=S.words.find(z=>z.id===id),extra=Q.i>=Q.n0;
+  if(!extra){if(Q.kind==='review'){if(ok){w.st=w.k?4:w.st+1;if(w.st>=INTERVALS.length){w.s='mastered';w.due=null}else w.due=add(t,INTERVALS[w.st])}else{w.st=w.k?0:Math.max(0,w.st-1);w.lp++;w.due=add(t,1);Q.again.push(id);Q.ids.push(id)}delete w.k;bump('r')}
+   else if(!ok){w.st=0;w.lp++;w.s='learning';w.due=add(t,1)}
+   ok?Q.known++:Q.missed++}
+  Q.i++;Q.reveal=false;Q.ok=null;Q.md=Q.opts=Q.pick=Q.near=null;Q.draft='';ANIM='next';if(Q.kind==='test'&&Q.i>=Q.ids.length){S.tests.push({date:t,week:Q.week,score:Q.known,total:Q.ids.length});bump('r')}save()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;$('toast').hidden=true;const r=ACT[b.dataset.act](b.dataset.v,b);if(!r)render();arm()});
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='f-in'){FILTER=e.target.value;$('wl').innerHTML=wlist()}else if(OB&&/^u-/.test(i)){grab();if($('calc'))$('calc').innerHTML=calc()}});
 document.addEventListener('change',async e=>{if(e.target.id==='bkf'&&e.target.files[0])restore(await e.target.files[0].text())});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const k={'m-in':'learned','u-name':'obnext'}[e.target.id];if(k){e.preventDefault();document.querySelector(`[data-act="${k}"]`).click()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const k={'m-in':'learned','a-in':Q?.ok!=null?'pnext':'check','u-name':'obnext'}[e.target.id];if(k){e.preventDefault();document.querySelector(`[data-act="${k}"]`).click()}});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!OB&&!Q&&!SUB&&!dlg.open&&TAB==='today')render()});
 if(!EMBED&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
