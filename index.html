@@ -68,6 +68,8 @@ a{color:inherit;text-decoration:none}
 .note.try{flex-direction:row;align-items:center;padding:8px 18px 8px 8px}.note.try b{flex:1}.note.try .b{width:auto;min-height:48px;border-radius:14px}
 .card{background:var(--card);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px}
 .grp{background:var(--card);border-radius:24px;overflow:hidden}.grp .row{border-radius:0;min-height:66px;padding:10px 14px;background:none}.grp .row>i{width:44px;height:44px;border-radius:14px}.grp .row+.row{border-top:1px solid var(--line)}
+.row.next{background:var(--g);color:#fff;min-height:88px;box-shadow:0 10px 22px -10px rgba(37,128,79,.6)}.row.next>i{background:#fff;color:var(--g)}.row.next b{font-size:1.15rem}.row.next small{color:#fff}.row em{font-style:normal;font-weight:800;background:#fff;color:var(--g);border-radius:99px;padding:8px 18px;flex:none}
+.gh{font-size:1.05rem;color:var(--mut);padding:0 6px 8px}
 /* تقسيم */
 .seg{display:flex;background:#E2EDDF;border-radius:18px;padding:4px;gap:2px}.seg button{flex:1;min-height:44px;border-radius:14px;font-weight:700;font-size:.92rem;color:var(--mut);white-space:nowrap}.seg [aria-pressed=true]{background:var(--card);color:var(--g)}
 /* نماذج */
@@ -116,6 +118,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--g);outline:0}textarea
 .big{width:104px;height:104px;border-radius:50%;background:#fff;color:var(--g);display:grid;place-items:center}.big svg{width:50px;height:50px}
 .sen{direction:ltr;font-size:1.4rem;font-weight:700;line-height:1.7}.sen u{text-decoration-thickness:3px;text-underline-offset:5px;color:var(--or)}.hint{direction:ltr;font-size:1.6rem;font-weight:800;color:var(--or);white-space:pre-wrap}
 .fb{background:var(--g2);border-radius:20px;padding:12px 16px;text-align:center}.fb.no{background:var(--bad2)}
+summary{cursor:pointer;list-style-position:inside;min-height:32px}
 /* التعريف والتلميحات */
 .skip{position:absolute;top:calc(14px + var(--st));inset-inline-end:16px;min-height:46px;padding:0 20px;border-radius:99px;background:#fff;font-weight:800;color:var(--g)}
 .tip{display:flex;gap:12px;align-items:flex-start;background:var(--sun2);border-radius:20px;padding:12px 16px}.tip svg{width:28px;height:28px;flex:none;margin-top:2px}
@@ -256,6 +259,13 @@ const cnt=(n,a,b,c,d)=>n===1?a:n===2?b:n>=3&&n<=10?`${n} ${c}`:`${n} ${d}`;
 const nW=n=>n===0?'0 كلمة':cnt(n,'كلمة واحدة','كلمتان','كلمات','كلمة'),nD=n=>n===0?'0 يوم':cnt(n,'يوم واحد','يومان','أيام','يوماً'),nM=n=>cnt(n,'دقيقة','دقيقتان','دقائق','دقيقة');
 const norm=x=>String(x).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').trim();
 
+/* ===== المتابعة مع الأستاذ أحمد: تُفعَّل برابط خاص (?m=الرمز) أو بكتابة الرمز في صفحة التقرير ===== */
+const CODE='4040',CK='rihla-coach',WA='966504611134';
+let COACH=null;try{COACH=localStorage.getItem(CK)}catch(e){}
+function setCoach(on){COACH=on?TODAY():null;try{on?localStorage.setItem(CK,COACH):localStorage.removeItem(CK)}catch(e){}}
+const digits=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+let JOINED=false;try{const u=new URL(location.href);if(u.searchParams.get('m')===CODE){if(!COACH){setCoach(1);JOINED=true}u.searchParams.delete('m');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+const reportDue=()=>COACH&&!S.demo&&diff(S.sent||(COACH>S.profile.start?COACH:S.profile.start),TODAY())>=(S.sent?7:6);
 /* ===== رسوم ===== */
 const ic=(d,x='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${x}>${d}</svg>`;
 const I={
@@ -317,22 +327,21 @@ function vToday(){
   if(t<pr.start)note=`<div class="note"><p>تبدأ رحلتك ${fmt(pr.start)}.</p></div>`;
   else if(!p.study&&S.rescue!==t)note=p.behind?`<div class="note"><p>اليوم راحة. وعندك ${nW(p.behind)} تستطيع تعويضها.</p><button class="b y" ${A('rescue')}>عوّض الآن</button></div>`:`<div class="note"><p>اليوم راحة. استرح، وارجع غداً بنشاط.</p></div>`;
   else if(p.behind)note=`<p class="m c">${pr.mode==='catchup'?'وزّعنا ما فاتك على أيامك القادمة.':`فاتك بعض الكلمات، فمدّدنا رحلتك إلى ${fmt(p.proj,{day:'numeric',month:'long'})}.`}</p>`;
-  const next=!rD?['review',I.rev,`ابدأ بمراجعة ${nW(p.due.length)}`]:p.todo?['learn',I.new,`تعلّم ${nW(p.todo)}`]:!aD?['act',I.act,'نشاط اليوم']:tDay&&!last&&canT?['test',I.cup,'اختبار الأسبوع']:null;
-  const done=[rD,nDn,aD].filter(Boolean).length;
+  /* المفتاح، أنجزت؟، اللون، الأيقونة، العنوان، التفصيل، الفعل */
+  const T=[['r',rD,'',I.rev,'مراجعة',rD?'لا مراجعة مستحقة الآن':`${nW(p.due.length)} حان وقتها · ${nM(mR)}`,'review'],
+   ['n',nDn&&p.today>0,'o',I.new,'كلمات جديدة',p.todo?`${nW(p.todo)} · ${nM(mN)}`:!p.newLeft?'نفدت كلماتك، أضف قائمة جديدة':p.today?`تعلّمت ${nW(p.today)}، وتستطيع المزيد`:'لا حصة اليوم، وتستطيع التقدّم',p.todo?'learn':p.newLeft?'extra':'add'],
+   ['a',aD,'y',I.act,'نشاط اليوم',`${esc(rh.a)} · ${nM(mA)}`,'act']];
+  if(canT&&(tDay||last&&last.date===t))T.push(['t',!!last,'g',I.cup,'اختبار الأسبوع',last?`نتيجتك ${last.score} من ${last.total}`:nW(ww),'test']);
+  const nk=!rD?'r':p.todo?'n':!aD?'a':tDay&&!last&&canT?'t':null,next=nk;
+  const go=x=>`<button class="row next" ${A(x[6])}><i>${x[3]}</i><span><b>${x[4]}</b><small>${x[5]}</small></span><em>ابدأ</em></button>`;
   return`<div class="top">${scene(p.pct)}<div class="hi"><div><p>${hi}</p><h1>${S.demo?'أيها المتعلّم':esc(pr.name)}</h1></div><span class="chip" aria-label="أيام متتالية">${I.leaf}${nD(st)}</span></div></div>
   <div class="sheet">
    ${S.demo?`<div class="note try"><b>رحلة تجريبية</b><button class="b y" ${A('setup')}>ابدأ رحلتي</button></div>`:''}
-   <div class="wk">${week}</div>
-   <div><div class="pr"><b>${p.learned}</b><span class="m">كلمة من ${pr.goal}</span></div><div class="pg" role="progressbar" aria-label="تقدّمك" aria-valuenow="${Math.round(p.pct*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct?Math.max(3,p.pct*100):0}%"></i></div><button class="lnk" style="margin-top:4px;text-align:start" ${A('tree')}>${treeLine(p)}</button></div>
-   ${next?`<button class="b" ${A(next[0])}>${next[1]}${next[2]}</button>`:`<div class="note" style="background:var(--g2)"><p class="c"><b>أنجزت مهام اليوم كلها. أحسنت!</b></p></div>`}
+   <section class="tasks" aria-label="مهام اليوم"><div class="pr"><h2>${next?'مهام اليوم':'أنجزت مهام اليوم. أحسنت!'}</h2><span></span><span class="m s">${T.filter(x=>x[1]).length} من ${T.length}</span></div>${T.map((x,i)=>x[0]===nk?go(x):row(x[1]?'done':x[2],x[1]?I.ok:x[3],x[4],x[5],A(x[6]))).join('')}</section>
+   ${reportDue()?`<div class="note"><p><b>حان وقت تقريرك.</b> الأستاذ أحمد ينتظره ليوجّهك في أسبوعك القادم.</p><button class="b y" ${A('sub','report')}>${I.chat}جهّز تقريري</button></div>`:''}
+   <section class="card"><div class="wk">${week}</div>
+   <div><div class="pr"><b>${p.learned}</b><span class="m">كلمة من ${pr.goal}</span></div><div class="pg" role="progressbar" aria-label="تقدّمك" aria-valuenow="${Math.round(p.pct*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p.pct?Math.max(3,p.pct*100):0}%"></i></div><button class="lnk" style="margin-top:4px;text-align:start" ${A('tree')}>${treeLine(p)}</button></div></section>
    ${note}
-   <section class="tasks" aria-label="مهام اليوم"><div class="pr"><h2>مهام اليوم</h2><span></span><span class="m s">${done} من 3</span></div>
-    ${row(rD?'done':'',rD?I.ok:I.rev,'مراجعة',rD?'لا مراجعة مستحقة الآن':`${nW(p.due.length)} حان وقتها · ${nM(mR)}`,A('review'))}
-    ${row(nDn&&p.today?'done':'o',nDn&&p.today?I.ok:I.new,'كلمات جديدة',p.todo?`${nW(p.todo)} · ${nM(mN)}`:!p.newLeft?'نفدت كلماتك، أضف قائمة جديدة':p.today?`تعلّمت ${nW(p.today)}، وتستطيع المزيد`:'لا حصة اليوم، وتستطيع التقدّم',p.todo?A('learn'):p.newLeft?A('extra'):A('add'))}
-    ${row(aD?'done':'y',aD?I.ok:I.act,'نشاط اليوم',`${esc(rh.a)} · ${nM(mA)}`,A('act'))}
-    ${row(last?'done':'g',last?I.ok:I.cup,'اختبار الأسبوع',last?`نتيجتك ${last.score} من ${last.total}`:tDay?`موعده اليوم: ${nW(ww)}`:`موعده ${DAYS[pr.testDay]}`,canT?A('test'):'disabled')}
-   </section>
-   ${row('y',I.star,'رحلة ستيب','تأسيس وتدريب، والأسبوع الأول مجاني','https://rihla.ahmedchoices.com/step/')}
   </div>`}
 
 /* ===== كلماتي ===== */
@@ -360,22 +369,30 @@ function vRoad(){
     <div class="card"><h2>شاراتي</h2><div class="bdg">${bdg(p)}</div></div>
     <div class="card"><h2>متى أصل؟</h2><p>${p.learned>=pr.goal?'وصلت إلى هدفك. مبارك!':`بحصة ${nW(p.base)} يومياً تصل ${fmt(p.proj,{day:'numeric',month:'long',year:'numeric'})}${late?'. وإن أردت الوصول أسرع فغيّر «خطتي».':'، في موعدك.'}`}</p></div>
     <div class="card"><h2>أيام الالتزام</h2><div class="heat"><table aria-label="أيام الرحلة"><tr>${Array.from({length:W},(_,i)=>`<th>${i+1}</th>`).join('')}</tr>${r}</table></div><div class="leg"><span><i style="background:var(--g)"></i>يوم قوي</span><span><i style="background:#BFE3C5"></i>يوم خفيف</span><span><i style="background:var(--or2)"></i>يوم فائت</span></div></div>
-    <div class="card"><h2>اختبارات الأسابيع</h2>${S.tests.slice(-8).map(x=>`<div class="tr"><span>الأسبوع ${x.week}</span><div class="pg"><i style="width:${x.score/Math.max(1,x.total)*100}%"></i></div><b>${x.score}/${x.total}</b></div>`).join('')||'<p class="m">أول اختبار في نهاية أسبوعك.</p>'}</div>
+    <div class="card"><h2>اختبارات الأسابيع</h2>${S.tests.slice(-8).map(x=>`<div class="tr"><span>الأسبوع ${x.week}</span><div class="pg"><i style="width:${x.score/Math.max(1,x.total)*100}%"></i></div><b>${x.score}/${x.total}</b></div>`).join('')||'<p class="m">أول اختبار في نهاية أسبوعك.</p>'}${weekWords(Math.min(p.week,pr.weeks)).length?`<button class="b l" ${A('test')}>اختبر كلمات هذا الأسبوع</button>`:''}</div>
     <button class="b l" ${A('sub','report')}>${I.share}شارك تقرير الأسبوع</button>`}
   return bar('رحلتي',`<span class="chip">الأسبوع ${Math.min(p.week,pr.weeks)} من ${pr.weeks}</span>`)+`<div class="pad" style="padding-top:4px">${seg('seg',SEG,[['road','الطريق'],['nums','أرقامي']])}${b}</div>`}
 const bdg=p=>{const pr=S.profile;return BADGES.map(([n,k,a])=>`<div class="${p.pct>=k?'on':''}"><svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="29" fill="var(--sky2)" stroke="var(--sun)" stroke-width="3"/>${a}</svg><b>${n}</b>${k?nW(Math.ceil(pr.goal*k)):'البداية'}</div>`).join('')};
 function weekDays(p){const[a,b]=weekRange(p.week),t=TODAY();let c=0;for(let d=a;d<=b&&d<=t;d=add(d,1))if(active(d))c++;return c}
-function report(){const p=plan(),pr=S.profile,lt=S.tests.slice(-1)[0];return`رحلة التعلّم الذاتي · تقرير الأسبوع ${Math.min(p.week,pr.weeks)}\nالمتعلّم: ${pr.name}\nالكلمات: ${p.learned} من ${pr.goal} (${stage(p.pct)})\nأيام الالتزام هذا الأسبوع: ${weekDays(p)} من ${pr.days.length}\nأيام متتالية: ${streak()}${lt?`\nآخر اختبار أسبوعي: ${lt.score} من ${lt.total}`:''}`}
+function report(note){
+  const p=plan(),pr=S.profile,t=TODAY(),a=add(t,-6),from=a>pr.start?a:pr.start;let act=0,exp=0,n=0,rv=0;
+  for(let d=from;d<=t;d=add(d,1)){if(active(d))act++;if(isStudy(d))exp++;const l=S.log[d];if(l){n+=l.n;rv+=l.r}}
+  const ts=S.tests.filter(x=>x.date>=from).slice(-1)[0],hard=S.words.filter(w=>w.lp&&w.s==='learning').sort((x,y)=>y.lp-x.lp).slice(0,5),k=S.words.filter(w=>w.k).length;let st='';
+  try{const x=JSON.parse(localStorage.getItem('rihla-step8-v1'));if(x&&x.track){st=`رحلة ستيب: أنهى ${Object.keys(x.done||{}).length} من 7 أيام${x.test?`، ونتيجته ${x.test.score} من ${x.test.total}`:''}`}}catch(e){}
+  return[`تقرير رحلة التعلّم الذاتي`,`المتعلّم: ${pr.name}`,`الأسبوع ${Math.min(p.week,pr.weeks)} من ${pr.weeks} (من ${fmt(from,{day:'numeric',month:'long'})} إلى ${fmt(t,{day:'numeric',month:'long'})})`,'',
+   `أيام الالتزام: ${act}${exp?` من ${Math.max(act,exp)}`:''}`,`كلمات جديدة: ${n}`,`مراجعات: ${rv}`,ts?`اختبار الأسبوع: ${ts.score} من ${ts.total}`:'اختبار الأسبوع: لم يختبر بعد',st,'',
+   `المجموع: ${p.learned} من ${pr.goal} كلمة، والمتقن ${p.mastered}`,k?`كلمات قال إنه يعرفها: ${k}`:'',p.due.length?`مراجعات متأخرة أو مستحقة: ${p.due.length}`:'',p.behind?`متأخر عن الخطة: ${nW(p.behind)}`:'',
+   hard.length?`\nأصعب كلماته:\n${hard.map(w=>`- ${w.w}: ${w.m} (أخطأ ${w.lp===1?'مرة':w.lp===2?'مرتين':w.lp<11?w.lp+' مرات':w.lp+' مرة'})`).join('\n')}`:'',note?`\nرسالة المتعلّم:\n${note}`:''].filter((x,i,A)=>x||(x===''&&(i===3||i===9))).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+const waLink=()=>`https://wa.me/${WA}?text=${encodeURIComponent('السلام عليكم أستاذ أحمد، هذا تقريري الأسبوعي.\n\n'+report(val('rp-n').trim()))}`;
 
 /* ===== المزيد ===== */
+const sec=(t,b)=>`<section><h2 class="gh">${t}</h2><div class="grp">${b}</div></section>`;
 function vMore(){const p=plan(),pr=S.profile,alone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   return bar('المزيد')+`<div class="pad" style="padding-top:4px">
   <div class="card" style="flex-direction:row;align-items:center"><svg viewBox="0 0 62 62" width="70" height="70" style="flex:none" aria-hidden="true"><circle cx="31" cy="31" r="30" fill="var(--sky)"/>${BADGES[Math.min(3,Math.floor(p.pct*4))][2]}</svg><div><h2>${esc(pr.name)}</h2><p class="m">${stage(p.pct)} · ${nW(p.learned)}</p></div></div>
-  <div class="grp">${row('y',I.leaf,'كيف تتعلّم هنا؟','الطريقة في دقيقة واحدة',A('sub','how'))}</div>
-  <div class="grp">${row('g',I.plan,'خطتي',`${pr.goal} كلمة في ${cnt(pr.weeks,'أسبوع واحد','أسبوعين','أسابيع','أسبوعاً')}`,A('sub','plan'))}${row('y',I.bell,'التذكير',`${esc(pr.anchor)} · ${esc(pr.time)}`,A('sub','remind'))}${row('',I.cal,'أنشطة الأسبوع','نشاط لكل يوم ورابطه',A('sub','rhythm'))}</div>
-  <div class="grp">${alone?'':row('g',I.phone,'ثبّت التطبيق','أيقونة على شاشة جوالك',A('install'))}${row('o',I.share,'تقرير الأسبوع',pr.witness?`أرسله إلى ${esc(pr.witness)}`:'أرسله إلى من يتابعك',A('sub','report'))}${row('',I.save,'نسخة احتياطية','انقل رحلتك إلى جهاز آخر',A('sub','backup'))}</div>
-  <div class="grp">${row('y',I.star,'رحلة ستيب','تأسيس وتدريب معاً','https://rihla.ahmedchoices.com/step/')}${row('',I.grid,'مواقعي الأخرى','',A('sub','sites'))}${row('g',I.chat,'راسلني عبر واتساب','','https://wa.me/966504611134')}</div>
-  <div class="grp">${row('r',I.redo,'رحلة جديدة','ابدأ من الصفر',A('reset?'))}</div>
+  ${sec('تعلّمي',row('y',I.leaf,'كيف تتعلّم هنا؟','الطريقة في دقيقة واحدة',A('sub','how'))+row('g',I.plan,'خطتي',`${pr.goal} كلمة في ${cnt(pr.weeks,'أسبوع واحد','أسبوعين','أسابيع','أسبوعاً')}`,A('sub','plan'))+row('',I.cal,'أنشطة الأسبوع','نشاط لكل يوم ورابطه',A('sub','rhythm'))+row('y',I.bell,'التذكير',`${esc(pr.anchor)} · ${esc(pr.time)}`,A('sub','remind'))+row('o',I.share,'تقرير الأسبوع',COACH?'أرسله إلى الأستاذ أحمد':pr.witness?`أرسله إلى ${esc(pr.witness)}`:'أرسله إلى من يتابعك',A('sub','report')))}
+  ${sec('التطبيق',(alone?'':row('g',I.phone,'ثبّت التطبيق','أيقونة على شاشة جوالك',A('install')))+row('',I.save,'نسخة احتياطية','انقل رحلتك إلى جهاز آخر',A('sub','backup'))+row('r',I.redo,'رحلة جديدة','ابدأ من الصفر',A('reset?')))}
+  ${sec('من الأستاذ أحمد',row('y',I.star,'رحلة ستيب','تأسيس وتدريب معاً','https://rihla.ahmedchoices.com/step/')+row('',I.grid,'مواقعي الأخرى','',A('sub','sites'))+row('g',I.chat,'راسلني عبر واتساب','','https://wa.me/966504611134'))}
   <p class="c m">إعداد<br><b style="color:var(--g);font-size:1.15rem">أحمد بن سالم</b></p><p class="c m s">القائمة الجاهزة مبنية على <a class="en" style="text-decoration:underline" href="https://www.newgeneralservicelist.com/" target="_blank" rel="noopener">New General Service List</a> برخصة <span class="en">CC BY-SA 4.0</span></p></div>`}
 const SITES=[['اختيارات أحمد','جولات الباحة ونجومها','https://ahmedchoices.com/'],['منصة ستيب','اختبار وتدريب','https://step.ahmedchoices.com/'],['مرافئ العربية','العربية لغير الناطقين بها','https://arabic.ahmedchoices.com/'],['اختبار فارك','اكتشف أسلوبك في التعلّم','https://ahmedchoices.com/vark.html'],['مجلة أغورا','مقالات وأقلام القرّاء','https://ahmedchoices.com/agora/']];
 const SUBS={
@@ -391,7 +408,11 @@ const SUBS={
  remind(){const p=S.profile;return subbar('التذكير')+`<div class="pad"><label class="f">الوقت<input id="s-time" type="time" value="${esc(p.time)}"></label><label class="f">اربطه بعادة<input id="s-anchor" value="${esc(p.anchor)}" placeholder="بعد صلاة العصر"></label><label class="f">من يتابعك؟<input id="s-wit" value="${esc(p.witness||'')}" placeholder="ولي أمرك أو صديقك"></label><button class="b" ${A('saveremind')}>احفظ</button>
   <div class="card"><h2>تنبيه على جوالك</h2><p class="m">أضف موعدك إلى التقويم، فينبهك في أيام تعلّمك.</p><div class="two"><button class="b l" ${A('ics')}>تقويم آيفون</button><button class="b l" ${A('gcal')}>تقويم جوجل</button></div></div></div>`},
  rhythm(){return subbar('أنشطة الأسبوع')+`<div class="pad">${S.rhythm.map((r,i)=>`<div class="card"><h2>${DAYS[i]}</h2><label class="f">النشاط<textarea id="r-a-${i}" style="min-height:88px">${esc(r.a)}</textarea></label><label class="f">رابط المصدر (اختياري)<input id="r-l-${i}" dir="ltr" inputmode="url" value="${esc(r.l)}" placeholder="https://"></label></div>`).join('')}<button class="b" style="position:sticky;bottom:12px" ${A('saverhythm')}>احفظ</button></div>`},
- report(){return subbar('تقرير الأسبوع')+`<div class="pad"><div class="card" style="white-space:pre-line">${esc(report())}</div><button class="b" ${A('share')}>${I.share}أرسل التقرير</button></div>`},
+ report(){const pre=`<div class="card" id="rp" style="white-space:pre-line">${esc(report())}</div>`;
+  return subbar('تقرير الأسبوع')+`<div class="pad">${COACH?`<div class="note" style="background:var(--g2)"><p><b>الأستاذ أحمد يتابع رحلتك.</b> أرسل له هذا التقرير مرة في الأسبوع.</p>${S.sent?`<p class="s">آخر تقرير أرسلته: ${fmt(S.sent)}</p>`:''}</div>
+   <label class="f">ما الذي صعب عليك هذا الأسبوع؟ (اختياري)<textarea id="rp-n" maxlength="400" style="min-height:96px" placeholder="اكتب بكلماتك"></textarea></label>
+   <a class="b" id="wa" href="${waLink()}" target="_blank" rel="noopener">${I.chat}أرسل إلى الأستاذ أحمد</a><p class="m s c">يفتح واتساب والتقرير مكتوب فيه، ثم تضغط أنت إرسال.</p><h2>نص التقرير</h2>${pre}<button class="b l" ${A('share')}>أرسله إلى شخص آخر</button><button class="b t" ${A('leave')}>أوقف المتابعة على هذا الجهاز</button>`
+   :`${pre}<button class="b" ${A('share')}>${I.share}أرسل التقرير</button><details class="card"><summary><b>عندي رمز متابعة من الأستاذ أحمد</b></summary><div style="display:flex;flex-direction:column;gap:12px;padding-top:12px"><input id="cc" inputmode="numeric" autocomplete="off" placeholder="الرمز" aria-label="رمز المتابعة"><button class="b l" ${A('join')}>فعّل المتابعة</button></div></details>`}</div>`},
  backup(){return subbar('نسخة احتياطية')+`<div class="pad"><p>رحلتك محفوظة في هذا الجهاز فقط. احفظ نسخة منها، واستعدها على أي جهاز آخر.</p><div class="two"><button class="b" ${A('bkfile')}>احفظ ملفاً</button><button class="b l" ${A('pickfile')}>استعد من ملف</button></div><input type="file" id="bkf" accept=".json,application/json" hidden>
   <div class="card"><h2>أو بالنسخ واللصق</h2><textarea id="bk" dir="ltr" placeholder="الصق نسختك هنا" aria-label="نص النسخة"></textarea><div class="two"><button class="b l" ${A('export')}>انسخ رحلتي</button><button class="b l" ${A('import')}>استعد من النص</button></div></div></div>`},
  sites(){return subbar('مواقعي الأخرى')+`<div class="pad"><div class="grp">${SITES.map((x,i)=>row(['g','','o','y',''][i],I.grid,x[0],x[1],x[2])).join('')}</div></div>`}};
@@ -532,7 +553,8 @@ const ACT={
  saveplan(){const p=S.profile;p.name=val('s-name').trim()||p.name;p.goal=num('s-goal',10,p.goal);p.weeks=num('s-weeks',1,p.weeks);p.minutes=num('s-min',5,p.minutes);p.testDay=+val('s-test');p.mode=val('s-mode');if(S._days)p.days=[...S._days];if(p.pack&&S.words.length<p.goal)topUp(p.goal-S.words.length);done()},
  saveremind(){const p=S.profile;p.time=val('s-time')||p.time;p.anchor=val('s-anchor');p.witness=val('s-wit');save();toast('حُفظ')},
  saverhythm(){S.rhythm=S.rhythm.map((r,i)=>({a:val('r-a-'+i).trim()||r.a,l:val('r-l-'+i).trim()}));done()},
- async share(){const t=report();if(navigator.share&&!EMBED)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}copy(t,'نُسخ التقرير. الصقه في رسالتك')},
+ join(){if(digits(val('cc'))!==CODE){toast('الرمز غير صحيح');$('cc').focus();return 1}setCoach(1);toast('فُعّلت المتابعة مع الأستاذ أحمد')},leave(){setCoach(0);toast('أوقفت المتابعة')},
+ async share(){const t=report(val('rp-n').trim());if(navigator.share&&!EMBED)try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}copy(t,'نُسخ التقرير. الصقه في رسالتك')},
  export(){const t=JSON.stringify(S);$('bk').value=t;copy(t,'نُسخت رحلتك');return 1},import(){restore(val('bk'));return 1},bkfile(){dl('rihla-backup.json',JSON.stringify(S),'application/json');return 1},pickfile(){$('bkf').click();return 1},
  gcal(){const c=calTimes();if(EMBED){toast('يعمل في الموقع نفسه، لا في المعاينة');return 1}window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('وقت الإنجليزية')+`&dates=${c.a}/${c.b}&recur=${encodeURIComponent(c.r)}&details=`+encodeURIComponent('https://rihla.ahmedchoices.com/'),'_blank','noopener');return 1},
  ics(){const c=calTimes();dl('rihla.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ahmedchoices//rihla//AR','BEGIN:VEVENT','UID:rihla-'+Date.now()+'@ahmedchoices.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+c.a,'DTEND:'+c.b,c.r,'SUMMARY:وقت الإنجليزية','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:وقت الإنجليزية','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar');return 1},
@@ -544,12 +566,13 @@ function grade(ok){const t=TODAY(),id=Q.ids[Q.i],w=S.words.find(z=>z.id===id),ex
    ok?Q.known++:Q.missed++}
   Q.i++;Q.reveal=false;Q.ok=null;Q.md=Q.opts=Q.pick=Q.near=null;Q.draft='';ANIM='next';if(Q.kind==='test'&&Q.i>=Q.ids.length){S.tests.push({date:t,week:Q.week,score:Q.known,total:Q.ids.length});bump('r')}save()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;$('toast').hidden=true;const r=ACT[b.dataset.act](b.dataset.v,b);if(!r)render();arm()});
-document.addEventListener('input',e=>{const i=e.target.id;if(i==='f-in'){FILTER=e.target.value;$('wl').innerHTML=wlist()}else if(OB&&/^u-/.test(i)){grab();if($('calc'))$('calc').innerHTML=calc()}});
+document.addEventListener('click',e=>{const a=e.target.closest('#wa');if(a){a.href=waLink();S.sent=TODAY();save()}},true);
+document.addEventListener('input',e=>{const i=e.target.id;if(i==='rp-n'){$('rp').textContent=report(e.target.value.trim());return}if(i==='f-in'){FILTER=e.target.value;$('wl').innerHTML=wlist()}else if(OB&&/^u-/.test(i)){grab();if($('calc'))$('calc').innerHTML=calc()}});
 document.addEventListener('change',async e=>{if(e.target.id==='bkf'&&e.target.files[0])restore(await e.target.files[0].text())});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const k={'m-in':'learned','a-in':Q?.ok!=null?'pnext':'check','u-name':'obnext'}[e.target.id];if(k){e.preventDefault();document.querySelector(`[data-act="${k}"]`).click()}});
 addEventListener('resize',()=>{const a=document.activeElement;if(a&&/^[am]-in$/.test(a.id))a.scrollIntoView({block:'center'})});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!OB&&!Q&&!SUB&&!dlg.open&&TAB==='today')render()});
 if(!EMBED&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-render();setTimeout(()=>$('splash')?.remove(),1500);
+render();if(JOINED)setTimeout(()=>toast('فُعّلت المتابعة مع الأستاذ أحمد'),1500);setTimeout(()=>$('splash')?.remove(),1500);
 </script></body></html>
