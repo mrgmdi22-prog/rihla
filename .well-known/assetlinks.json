@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ahmedchoices.rihla.trial",
+      "sha256_cert_fingerprints": ["E4:88:53:09:A8:09:EB:76:88:43:37:6C:30:81:58:DB:46:02:66:69:97:28:F8:BF:B8:F0:CF:D7:1E:89:23:15"]
+    }
+  }
+]
