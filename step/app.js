@@ -57,6 +57,8 @@ const NOTE='<p class="m s">رحلة تعليمية مستقلة، ولا تتب�
 
 function home(){
   if(!S.track)return start();
+  /* تغيير المسار قد يُكمل يوماً كان ينقصه درس تأسيس */
+  for(let n=1;n<7;n++)if(S.steps[n]&&!S.done[n]&&steps(n).every(x=>sd(n,x.k))){S.done[n]=new Date().toISOString().slice(0,10);save()}
   const dn=Object.keys(S.done).length,nx=nextDay();
   show(`<section class="card hero">${HERO(dn/7)}<div><div class="chips"><span class="chip">الأسبوع الأول</span><span class="chip y">${dn} من 7 أيام</span></div><h1>${nx?(dn?'أهلاً بعودتك':'رحلتك جاهزة'):'أكملت الأسبوع الأول'}</h1><div class="bar" role="progressbar" aria-label="تقدمك" aria-valuenow="${dn}" aria-valuemax="7"><i style="width:${dn/7*100}%"></i></div>${nx?`<button class="b w" data-d="${nx}">${sdAny(nx)?'أكمل':'ابدأ'} اليوم ${DN[nx-1]}</button>`:`<button class="b w" id="res">اعرض نتيجتي</button>`}</div></section>
   <section class="card"><h2>أيام الأسبوع</h2>${[1,2,3,4,5,6,7].map(n=>{const ok=dayDone(n),open=ok||n===nx,t=n===7?'اختبار الأسبوع':DAYS[n-1].t;return`<button class="day ${ok?'ok':n===nx?'now':''}" data-d="${n}" ${open?'':'disabled'}><i>${n}</i><span><b>${t}</b><small>${steps(n).reduce((a,x)=>a+x.m,0)} دقيقة تقريباً</small></span><em>${ok?'تمّ':n===nx?'اليوم':'لاحقاً'}</em></button>`}).join('')}<p class="m s">يوم واحد كل يوم أثبت للحفظ من إنهاء الأيام دفعة واحدة.</p></section>
