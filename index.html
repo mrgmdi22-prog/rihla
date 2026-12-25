@@ -656,4 +656,8 @@ if(!EMBED&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.s
 if(ARRIVED===2){OB=null;ARRIVED=0;setTimeout(()=>sheet('plan'),1300)}
 if(CP&&(OB||S.demo)){const a=ARRIVED;ARRIVED=0;if(OB)Object.assign(OB,{cp:1,name:CP.n,days:[...CP.d],minutes:CP.m});else if(a>0)offer()}
 render();if(ARRIVED>0)setTimeout(offer,1300);else if(ARRIVED<0)setTimeout(()=>toast('رابط الخطة غير مكتمل. اطلب من الأستاذ إرساله مرة أخرى'),1500);if(JOINED)setTimeout(()=>toast('بدأت المتابعة مع الأستاذ أحمد'),1500);setTimeout(()=>$('splash')?.remove(),1500);setTimeout(askInstall,1600);
+</script><script>
+/* «صوّر من كتابك» في الموقع: للتجربة الآن، تظهر لمن فتح الرابط ?scan=1 */
+(()=>{if(window.NATIVE)return;const K='rihla-scan';try{const u=new URL(location.href),v=u.searchParams.get('scan');if(v!==null){v==='0'?localStorage.removeItem(K):localStorage.setItem(K,'1');u.searchParams.delete('scan');history.replaceState(null,'',u.pathname+u.search+u.hash)}if(localStorage.getItem(K)!=='1')return}catch(e){return}
+const s=document.createElement('script');s.src='scan.js?v=1';document.body.append(s)})();
 </script></body></html>
