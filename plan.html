@@ -1,0 +1,94 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خطة المتعلّم</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#F4F9F1"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..800&display=swap">
+<style>
+/* صفحة الأستاذ: يختار الخطة ويرسلها رابطاً. تعمل كلها داخل هذا الجهاز */
+:root{color-scheme:light;--bg:#F4F9F1;--card:#fff;--ink:#1D3A31;--mut:#52695F;--line:#DDE8DA;--g:#25804F;--g2:#DFF2E3;--sun:#FFC63D;--sun2:#FFF2CC;--bad:#B23A22}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.7 Cairo,Tajawal,"Segoe UI",sans-serif}
+h1,h2,p{margin:0}h1{font-size:1.7rem;font-weight:800;line-height:1.4}h2{font-size:1.2rem;font-weight:800}
+.wrap{max-width:1120px;margin:auto;padding:22px 16px 40px;display:grid;gap:18px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) 380px;align-items:start;padding:32px 24px 60px}header{grid-column:1/-1}.side{position:sticky;top:20px}}
+main,.side{display:grid;gap:18px}.m{color:var(--mut)}.s{font-size:.92rem}
+section{background:var(--card);border-radius:24px;padding:18px;display:grid;gap:14px}
+label{font-weight:700;display:grid;gap:6px}
+input,textarea{font:inherit;font-weight:600;color:inherit;width:100%;min-height:54px;border:2px solid var(--line);border-radius:16px;padding:10px 16px;background:#fff}textarea{min-height:110px;resize:vertical;line-height:1.7}
+input:focus,textarea:focus{border-color:var(--g);outline:0}::placeholder{color:#7C8F86;font-weight:500}
+button,.b{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.b{min-height:56px;border-radius:18px;padding:8px 20px;font-weight:800;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;width:100%}.b.l{background:#fff;color:var(--ink);border:2px solid var(--line)}.b.y{background:var(--sun);color:#3A2A00}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:48px;padding:4px 16px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:700}.chips [aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.tpl button{text-align:start;border:3px solid transparent;background:var(--bg);border-radius:20px;padding:12px 16px;line-height:1.6}.tpl b{display:block}.tpl [aria-pressed=true]{border-color:var(--g);background:var(--g2)}
+.st{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:20px;padding:10px 14px}.st label{flex:1;display:block}.st input{width:72px;text-align:center;border:0;background:none;padding:0;min-height:44px;font-size:1.25rem;font-weight:800;-moz-appearance:textfield}.st input::-webkit-inner-spin-button{display:none}.st button{width:46px;height:46px;border-radius:50%;background:var(--g2);color:var(--g);font-size:1.6rem;line-height:1;font-weight:700;flex:none}
+.ck{display:flex;gap:12px;align-items:flex-start;font-weight:600}.ck input{width:26px;height:26px;min-height:0;flex:none;margin-top:3px;accent-color:var(--g)}
+.note{background:var(--sun2);border-radius:20px;padding:14px 16px;display:grid;gap:10px}
+.sum{background:var(--g2)}.sum p{line-height:1.8}
+.who{display:flex;gap:6px;align-items:center;background:var(--bg);border-radius:16px;padding:4px 4px 4px 6px}.who button:first-child{flex:1;text-align:start;padding:6px 12px;font-weight:700;min-height:48px}.who button:last-child{min-width:46px;min-height:46px;color:var(--bad);font-weight:700;border-radius:12px;padding:0 10px}
+#toast{position:fixed;inset:16px 0 auto;margin:auto;width:fit-content;max-width:88%;background:#1D5B3C;color:#fff;padding:11px 22px;border-radius:18px;font-weight:700;z-index:9}
+</style></head><body>
+<div class="wrap"><header><h1>خطة المتعلّم</h1><p class="m">اختر الخطة، ثم أرسلها رابطاً. يراها المتعلّم أولاً، ولا تتغيّر رحلته حتى يضغط «اعتمد الخطة».</p></header>
+<main>
+<section><h2>من تتابع؟</h2><label for="n">اسم المتعلّم<input id="n" maxlength="40" autocomplete="off" placeholder="الاسم الأول يكفي"></label><div id="list" style="display:grid;gap:8px"></div>
+<label for="rep">ألصق تقريره الأخير (اختياري)<textarea id="rep" placeholder="انسخ رسالته من واتساب والصقها هنا، فتُملأ الخطة من تقريره"></textarea></label><div class="note" id="sg" hidden></div></section>
+<section><h2>ابدأ من خطة جاهزة</h2><div class="tpl" id="tpl"></div></section>
+<section><h2>عدّلها له</h2>
+<div class="st"><label for="q">كلمات جديدة في اليوم</label><button type="button" data-s="q" data-d="1" aria-label="زد الكلمات">+</button><input id="q" type="number" inputmode="numeric" min="0" max="40"><button type="button" data-s="q" data-d="-1" aria-label="أنقص الكلمات">−</button></div>
+<div class="st"><label for="w">المدة بالأسابيع</label><button type="button" data-s="w" data-d="1" aria-label="زد الأسابيع">+</button><input id="w" type="number" inputmode="numeric" min="1" max="52"><button type="button" data-s="w" data-d="-1" aria-label="أنقص الأسابيع">−</button></div>
+<div class="st"><label for="mi">دقائق في اليوم</label><button type="button" data-s="mi" data-d="5" aria-label="زد الدقائق">+</button><input id="mi" type="number" inputmode="numeric" min="5" max="180"><button type="button" data-s="mi" data-d="-5" aria-label="أنقص الدقائق">−</button></div>
+<b>أيام التعلّم</b><div class="chips" id="days" role="group" aria-label="أيام التعلّم"></div></section>
+<section><h2>كلماته</h2><label for="x">كلمات تختارها له (اختياري)<textarea id="x" dir="auto" placeholder="market - سوق&#10;journey - رحلة"></textarea></label><p class="m s">كلمة في كل سطر، والمعنى بعد شرطة. تأتيه قبل غيرها، وما تعلّمه منها يعود إليه للمراجعة. الحد 60 كلمة.</p>
+<label class="ck" for="h"><input type="checkbox" id="h"> أعد له أصعب كلماته للمراجعة فور اعتماد الخطة</label>
+<label class="ck" for="k"><input type="checkbox" id="k"> أكمل من القائمة الجاهزة إن لم تكفِ كلماته</label></section>
+<section><h2>رسالتك إليه</h2><label for="g">تظهر له في صفحة «اليوم» (اختياري)<textarea id="g" maxlength="600" placeholder="كلمة تشجيع، أو توجيه لهذا الأسبوع"></textarea></label><label for="u">رابط مهمة خاصة (اختياري)<input id="u" dir="ltr" inputmode="url" placeholder="https://"></label></section>
+</main>
+<aside class="side"><section class="sum"><h2>الخطة</h2><p id="sum"></p><p id="err" style="color:var(--bad);font-weight:700" hidden></p>
+<a class="b" id="wa" target="_blank" rel="noopener">أرسلها بواتساب</a><button class="b l" id="cp" type="button">انسخ الرابط</button><a class="b l" id="see" target="_blank" rel="noopener">شاهدها كما يراها المتعلّم</a>
+<p class="m s">الرابط يفعّل متابعتك له أيضاً. وإن كان قد ثبّت التطبيق على آيفون، فليلصق الرابط داخل التطبيق: «المزيد» ثم «خطتي».</p></section><p class="m s" style="text-align:center">أسماء المتعلّمين محفوظة في جهازك فقط.<br><b style="color:var(--g)">أحمد بن سالم</b></p></aside></div>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],DK='rihla-teacher-draft',LK='rihla-teacher-list',SITE=location.protocol==='https:'?location.origin+'/':new URL('./',location.href).href;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cnt=(n,a,b,c,d)=>n===1?a:n===2?b:n>=3&&n<=10?n+' '+c:n+' '+d,nW=n=>cnt(n,'كلمة واحدة','كلمتان','كلمات','كلمة'),nWk=n=>cnt(n,'أسبوع واحد','أسبوعين','أسابيع','أسبوعاً'),nM=n=>cnt(n,'دقيقة','دقيقتان','دقائق','دقيقة');
+const TPL=[['بداية خفيفة','لمن يبدأ أو وقته قليل',5,4,15,[0,1,2,3],0],['الإيقاع المعتاد','خطة أغلب المتعلّمين',10,4,30,[0,1,2,3,4],0],['تسريع قبل اختبار','لمن اعتاد ويريد المزيد',15,4,45,[0,1,2,3,4,6],0],['عودة بعد انقطاع','حصة صغيرة تعيد العادة',4,2,15,[0,2,4],1],['أسبوع تثبيت','مراجعة بلا كلمات جديدة',0,1,20,[0,1,2,3,4],1]];
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const NEW={n:'',q:10,w:4,m:30,d:[0,1,2,3,4],x:'',h:false,k:true,g:'',u:'',t:1};
+let P={...NEW,...read(DK,{})},LIST=read(LK,[]),SG=null,ASK=-1;
+const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2400)};
+const words=()=>P.x.split(/\r?\n/).map(l=>{l=l.trim();const m=l.match(/^(.+?)\s*(?:\t|\s[-–—]\s|[,،=|:])\s*(.*)$/);return[(m?m[1]:l).replace(/^\d+[.)\-\s]+/,'').trim(),m?m[2].trim():'']}).filter(x=>x[0]).slice(0,60);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+v)||0));
+/* رقم الخطة ثابت ما لم تتغيّر، فلا يعتمدها المتعلّم مرتين */
+function id(s){let h=5381;for(const c of s+new Date().toDateString())h=(h*33^c.charCodeAt(0))>>>0;return h.toString(36)}
+function link(){const o={n:P.n.trim(),q:P.q,d:P.d,m:P.m,w:P.w,x:words(),h:P.h?1:0,k:P.k?1:0,g:P.g.trim(),u:P.u.trim()};o.i=id(JSON.stringify(o));const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return SITE+'#p='+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+const desc=()=>`${P.q?nW(P.q)+' جديدة في اليوم':'مراجعة بلا كلمات جديدة'}، ${cnt(P.d.length,'يوم واحد','يومان','أيام','أيام')} في الأسبوع، ${nM(P.m)} يومياً، لمدة ${nWk(P.w)}`;
+function out(){write(DK,P);const ws=words(),need=P.q*P.d.length*P.w;
+  $('sum').innerHTML=`<b>${esc(P.n.trim()||'المتعلّم')}</b><br>${desc()}.${need?`<br>المجموع: نحو ${nW(need)}.`:''}${ws.length?`<br>منها ${nW(ws.length)} من اختيارك.`:''}${P.h?'<br>مع مراجعة أصعب كلماته.':''}`;
+  const e=P.u.trim()&&!/^https:\/\/\S+$/.test(P.u.trim())?'رابط المهمة يجب أن يبدأ بـ https://':'';$('err').textContent=e;$('err').hidden=!e;
+  const L=link();$('see').href=L+'&see';$('wa').href='https://wa.me/?text='+encodeURIComponent(`السلام عليكم ${P.n.trim()}\n\nهذه خطتك الجديدة في رحلة التعلّم الذاتي:\n${desc()}.\n\nافتح الرابط، ثم اضغط «اعتمد الخطة»:\n${L}`);
+  $('tpl').innerHTML=TPL.map((x,i)=>`<button type="button" data-t="${i}" aria-pressed="${P.t===i}"><b>${x[0]}</b><span class="m s">${x[1]}</span></button>`).join('');
+  $('days').innerHTML=DAYS.map((x,i)=>`<button type="button" data-day="${i}" aria-pressed="${P.d.includes(i)}">${x}</button>`).join('')}
+function list(){$('list').innerHTML=LIST.length?'<p class="m s">أو اختر من متعلّميك:</p>'+LIST.map((x,i)=>`<div class="who"><button type="button" data-l="${i}">${esc(x.n)}<br><span class="m s">آخر خطة: ${x.q?nW(x.q):'مراجعة'}، ${esc(x.at)}</span></button><button type="button" data-x="${i}">${ASK===i?'تأكيد الحذف':'حذف'}</button></div>`).join(''):''}
+function fill(){for(const[k,i]of[['n','n'],['q','q'],['w','w'],['m','mi'],['x','x'],['g','g'],['u','u']])$(i).value=P[k];$('h').checked=P.h;$('k').checked=P.k;out()}
+function keep(){const n=P.n.trim();if(!n)return;LIST=[{...P,n,at:new Date().toLocaleDateString('ar-u-nu-latn',{day:'numeric',month:'long'})},...LIST.filter(x=>x.n!==n)].slice(0,30);write(LK,LIST);list()}
+/* قراءة التقرير واقتراح مبني على الالتزام والمراجعات ونتيجة الاختبار */
+function report(t){SG=null;const f=r=>{const m=t.match(r);return m?m.slice(1).map(x=>/^\d+$/.test(x||'')?+x:x):null},nm=f(/المتعلّم:\s*(.+)/),pl=f(/خطته الآن:\s*(\d+)[^\d\n]*?(\d+)[^\d\n]*?(\d+)/),ad=f(/أيام الالتزام:\s*(\d+)\s*من\s*(\d+)/),du=f(/متأخرة أو مستحقة:\s*(\d+)/),ts=f(/اختبار الأسبوع:\s*(\d+)\s*من\s*(\d+)/);
+  if(!nm){$('sg').hidden=!t.trim();$('sg').innerHTML='<p>لم أتعرّف على التقرير. الصقه كاملاً كما وصلك من واتساب.</p>';return}
+  P.n=nm[0].trim().slice(0,40);if(pl){P.q=clamp(pl[0],0,40);P.m=clamp(pl[2],5,180);const old=LIST.find(x=>x.n===P.n);if(old&&old.d.length===pl[1])P.d=[...old.d];else if(pl[1]!==P.d.length)P.d=[0,1,2,3,4,6,5].slice(0,Math.max(1,pl[1])).sort();P.t=-1}
+  const a=ad?ad[0]/Math.max(1,ad[1]):null,s=ts?ts[0]/Math.max(1,ts[1]):null,d=du?du[0]:0,q=P.q;let why='يسير على خطته جيداً. أبقها كما هي.',n=null;
+  if(a!==null&&a<.5){why=`التزم ${ad[0]} من ${ad[1]} أيام. خفّف حصته حتى تعود العادة.`;n={q:Math.max(3,Math.round(q*.6)),m:Math.max(10,Math.round(P.m*.7/5)*5),w:2}}
+  else if(d>=25||s!==null&&s<.6){why=(s!==null&&s<.6?`نتيجته ${ts[0]} من ${ts[1]}. `:`تراكمت عليه ${d} مراجعة. `)+'ثبّت ما تعلّمه قبل الجديد.';n={q:Math.round(q*.6),h:true,w:2}}
+  else if(a!==null&&a>=.8&&s!==null&&s>=.85&&d<15){why=`التزامه ${ad[0]} من ${ad[1]}، ونتيجته ${ts[0]} من ${ts[1]}. يحتمل زيادة قليلة.`;n={q:Math.min(20,Math.max(q+1,Math.round(q*1.25)))}}
+  SG=n;$('sg').hidden=false;$('sg').innerHTML=`<p><b>اقتراح:</b> ${why}</p>${n&&n.q!==q||n&&n.h?`<button type="button" class="b y" id="use">طبّق: ${n.q?nW(n.q)+' في اليوم':'مراجعة فقط'}${n.h?' مع مراجعة الصعب':''}</button>`:''}<p class="m s">الاقتراح من أرقام التقرير فقط، والقرار لك.</p>`;fill()}
+document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i==='rep'){report(v);return}const k={n:'n',x:'x',g:'g',u:'u'}[i];if(k)P[k]=v;else if(i==='q'){P.q=clamp(v,0,40);P.t=-1}else if(i==='w'){P.w=clamp(v,1,52);P.t=-1}else if(i==='mi'){P.m=clamp(v,5,180);P.t=-1}else if(i==='h'||i==='k')P[i]=e.target.checked;out()});
+document.addEventListener('change',e=>{if(['q','w','mi'].includes(e.target.id))fill()});
+document.addEventListener('click',async e=>{const b=e.target.closest('button,a');if(!b)return;const D=b.dataset;
+  if(D.s){const k=D.s==='mi'?'m':D.s,R={q:[0,40],w:[1,52],m:[5,180]}[k];P[k]=clamp(P[k]+ +D.d,...R);P.t=-1;fill()}
+  else if(D.t){const x=TPL[+D.t];Object.assign(P,{q:x[2],w:x[3],m:x[4],d:[...x[5]],h:!!x[6],t:+D.t});fill()}
+  else if(D.day){const i=+D.day,k=P.d.indexOf(i);if(k<0)P.d.push(i);else if(P.d.length>1)P.d.splice(k,1);else toast('اختر يوماً واحداً على الأقل');P.d.sort();P.t=-1;out()}
+  else if(D.l){P={...NEW,...LIST[+D.l],g:'',u:'',x:''};delete P.at;ASK=-1;fill();list();toast('حُمّلت آخر خطة له')}
+  else if(D.x){if(ASK===+D.x){LIST.splice(ASK,1);ASK=-1;write(LK,LIST)}else ASK=+D.x;list()}
+  else if(b.id==='use'){Object.assign(P,SG);$('sg').hidden=true;fill()}
+  else if(b.id==='cp'){try{await navigator.clipboard.writeText(link());keep();toast('نُسخ الرابط')}catch(x){toast('تعذّر النسخ. استعمل زر واتساب')}}
+  else if(b.id==='wa')keep()});
+fill();list();
+}
+</script></body></html>
