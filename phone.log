@@ -1,0 +1,30 @@
+page => "https://localhost/"
+native => [true,"Chrome/113.0.5672.136","842.286px",412,842]
+fonts => ["Cairo","Cairo"]
+start journey => "android.permission.POST_NOTIFICATIONS\n        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+allow => ["1",10]
+alarms => "40"
+voices => [421,["en-AU","en-GB","en-IN","en-NG","en-US"]]
+speak => "spoke 3053ms"
+reminder in 10 s, app closed => ["10s","android.title=String (حان وقت درسك يا سالم)\n                android.text=String (10 كلمات جديدة.)"]
+back in app => ["today",null]
+reminder page => 1
+calendar => "topResumedActivity=ActivityRecord{53bc3ec u0 com.google.android.calendar/.launch.oobe.WhatsNewFullScreen t8}"
+tools/page.jpg: 1 file pushed, 0 skipped. 2.3 MB/s (112801 bytes in 0.047s)
+  read in 5s
+scan a book page from the gallery => ["scan","hidden village last summer Omar brother travel ancient near mountain villagers generous offer honey discovered carvings wall photographed terraces cities noisy peaceful quiet night"]
+choose and save => [["ancient","قديم"],["generous",""],["terraces",""]]
+Failed to write while dumping service activity: Broken pipe
+camera opens and returns => ["ivity=ActivityRecord{f67489b u0 com.android.camera2/com.android.camera.CaptureActivity t8}",[null,true,false,"لم أجد كلمات إنجليزية. قرّب الكاميرا وأعد المحاولة"]]
+follow-up link => [null,["2026-12-25","بدأت المتابعة مع الأستاذ أحمد"]]
+install bar hidden => true
+plan link => [true,5]
+back closes sheet => [false,"today",null]
+step journey => [["/index.html","1s"],["/index.html","1s"],["/index.html","1s"],["/index.html","1s"]]
+data kept after restart => ["سالم",1003,"1"]
+Failed to write while dumping service activity: Broken pipe
+link opens the app by itself => ["rihla.ahmedchoices.com: verified","tivityRecord{9bdc793 u0 com.ahmedchoices.rihla.trial/.MainActivity t9}",[false,7]]
+teacher page stays in the browser => "com.android.chrome/com.google.android.apps.chrome.IntentDispatcher"
+name on the phone => 1
+crashes => "0"
+js errors => "12-25 18:59:39.646  2778  3199 E Capacitor: Unable to open asset URL: https://localhost/sw.js\n12-25 18:59:39.646  2778  3199 E Capacitor: Unable to open asset URL: https://localhost/sw.js\n12-25 18:59:39.647  2778  3199 E Capacitor: Unable to open asset URL: https://localhost/sw.js\n12-25 18:59:39.647  2778  3199 E Capacitor: Unable to open asset URL: https://localhost/sw.js\n12-25 18:59:42.181  6738  6784 E Capacitor: Unable to open asset URL: https://localhost/sw.js\n12-25 18:59:42.182  6738  6784 E Capacitor: Unable to open asset URL: https://localhost/sw.js\n12-25 18:59:42.182  6738  6785 E Capacitor: Unable to open asset URL: https://localhost/sw.js\n12-25 18:59:42.183  6738  6785 E Capacitor: Unable to open asset URL: https://localhost/sw.js"
