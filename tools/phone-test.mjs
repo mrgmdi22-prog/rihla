@@ -36,6 +36,7 @@ await step('step journey',async()=>{const r=[];for(let i=0;i<4;i++){await ev(`lo
 await step('data kept after restart',async()=>{ws.close();sh(`am force-stop ${ID}`);sh(`am start -W -n ${ID}/.MainActivity`);await wait(8);await attach();shot('restart');return ev(`[S.profile.name,S.words.length,localStorage.getItem('rihla-reminders')]`)});
 await step('link opens the app by itself',async()=>{await ev(`dlg.close();1`);sh(`pm verify-app-links --re-verify ${ID}`);await wait(20);const v=sh(`pm get-app-links ${ID}`).match(/rihla\.ahmedchoices\.com: \S+/);sh('input keyevent 3');const p=Buffer.from(JSON.stringify({i:'z2',n:'سالم',q:7,d:[1],m:20,w:1,x:[],h:0,k:1,g:'',u:''})).toString('base64url');sh(`am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'https://rihla.ahmedchoices.com/#p=${p}'`);await wait(5);shot('applink');return[v&&v[0],top().slice(-70),await ev(`[dlg.open,CP&&CP.q]`)]});
 await step('teacher page stays in the browser',()=>sh(`cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d https://rihla.ahmedchoices.com/plan.html`).trim().split('\n').pop());
+await step('name on the phone',async()=>{sh('input keyevent 3');await wait(2);sh('input swipe 540 2000 540 500 300');await wait(3);shot('drawer');return 1});
 await step('crashes',()=>sh(`logcat -d -b crash | grep -c "${ID}" || true`).trim());
 await step('js errors',()=>sh(`logcat -d | grep -E " E Capacitor" | tail -8 || true`).trim());
 process.exit(0);

@@ -1,6 +1,6 @@
 {
   "appId": "com.ahmedchoices.rihla.trial",
-  "appName": "رحلتي",
+  "appName": "STEP by Step",
   "webDir": "www",
   "backgroundColor": "#F4F9F1",
   "server": { "androidScheme": "https" },

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">رحلتي</string>
-    <string name="title_activity_main">رحلتي</string>
+    <string name="app_name">STEP by Step</string>
+    <string name="title_activity_main">STEP by Step</string>
     <string name="package_name">com.ahmedchoices.rihla.trial</string>
     <string name="custom_url_scheme">com.ahmedchoices.rihla.trial</string>
 </resources>
