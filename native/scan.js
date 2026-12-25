@@ -32,7 +32,7 @@ SUBS.scan=()=>{if(!R){return subbar('صوّر من كتابك')+`<div class="pad
   return subbar('راجع كلماتك')+`<div class="pad"><p style="font-size:1.1rem">تأكد من الكتابة، واكتب المعنى الناقص بنفسك من كتابك أو قاموسك.</p>${chosen().map((x,i)=>`<div class="card"><div class="bh"><input id="sc-w${i}" dir="ltr" lang="en" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(x.w)}" aria-label="الكلمة"><button class="ib g" ${A('scsay',i)} aria-label="اسمع">${I.snd}</button></div>${x.seen?`<p class="m">وردت في كتابك: <span class="en">${esc(x.seen)}</span></p>`:''}<input id="sc-m${i}" value="${esc(x.m)}" placeholder="اكتب المعنى بالعربية" aria-label="المعنى"></div>`).join('')}<button class="b pin" ${A('scsave')}>أضف إلى رحلتي</button></div>`};
 Object.assign(ACT,{
  scan(){sheet('scan');return 1},
- async shoot(k){sheet('scan',{busy:1});try{const r=await N.Scan[k]();N.show(r.text)||(dlg.open&&sheet('scan'))}catch(e){const c=e&&e.message||'';if(dlg.open)sheet('scan');if(!/cancel/i.test(c))toast(/no app/.test(c)?'لم أجد تطبيقاً يفتح الصور في جوالك':'تعذّرت قراءة الصورة. جرّب صورة أوضح')}return 1},
+ async shoot(k){sheet('scan',{busy:1});try{const r=await N.Scan[k]();N.show(r.text)||(dlg.open&&sheet('scan'))}catch(e){const c=e&&e.message||'';if(dlg.open)sheet('scan');if(!/cancel/i.test(c))toast(/no app/.test(c)?'لم أجد تطبيقاً يفتح الصور في جوالك':'لم أستطع قراءة الصورة. جرّب صورة أوضح')}return 1},
  scw(i){R.list[i].on=!R.list[i].on},
  scnext(){R.step=1},
  scsay(i){const w=val('sc-w'+i).trim();if(w)say(w);return 1},
