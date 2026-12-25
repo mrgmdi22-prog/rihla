@@ -26,7 +26,7 @@ button,.b{font:inherit;color:inherit;cursor:pointer;border:0;background:none;tex
 .who{display:flex;gap:6px;align-items:center;background:var(--bg);border-radius:16px;padding:4px 4px 4px 6px}.who button:first-child{flex:1;text-align:start;padding:6px 12px;font-weight:700;min-height:48px}.who button:last-child{min-width:46px;min-height:46px;color:var(--bad);font-weight:700;border-radius:12px;padding:0 10px}
 #toast{position:fixed;inset:16px 0 auto;margin:auto;width:fit-content;max-width:88%;background:#1D5B3C;color:#fff;padding:11px 22px;border-radius:18px;font-weight:700;z-index:9}
 </style></head><body>
-<div class="wrap"><header><h1>خطة المتعلّم</h1><p class="m">اختر الخطة، ثم أرسلها رابطاً. يراها المتعلّم أولاً، ولا تتغيّر رحلته حتى يضغط «اعتمد الخطة».</p></header>
+<div class="wrap"><header><h1>خطة المتعلّم</h1><p class="m">اختر الخطة، ثم أرسلها رابطاً. يراها المتعلّم أولاً، ولا تتغيّر رحلته حتى يضغط «أوافق على الخطة».</p></header>
 <main>
 <section><h2>من تتابع؟</h2><label for="n">اسم المتعلّم<input id="n" maxlength="40" autocomplete="off" placeholder="الاسم الأول يكفي"></label><div id="list" style="display:grid;gap:8px"></div>
 <label for="rep">ألصق تقريره الأخير (اختياري)<textarea id="rep" placeholder="انسخ رسالته من واتساب والصقها هنا، فتُملأ الخطة من تقريره"></textarea></label><div class="note" id="sg" hidden></div></section>
@@ -63,7 +63,7 @@ const desc=()=>`${P.q?nW(P.q)+' جديدة في اليوم':'مراجعة بلا
 function out(){write(DK,P);const ws=words(),need=P.q*P.d.length*P.w;
   $('sum').innerHTML=`<b>${esc(P.n.trim()||'المتعلّم')}</b><br>${desc()}.${need?`<br>المجموع: نحو ${nW(need)}.`:''}${ws.length?`<br>منها ${nW(ws.length)} من اختيارك.`:''}${P.h?'<br>مع مراجعة أصعب كلماته.':''}`;
   const e=P.u.trim()&&!/^https:\/\/\S+$/.test(P.u.trim())?'رابط المهمة يجب أن يبدأ بـ https://':'';$('err').textContent=e;$('err').hidden=!e;
-  const L=link();$('see').href=L+'&see';$('wa').href='https://wa.me/?text='+encodeURIComponent(`السلام عليكم ${P.n.trim()}\n\nهذه خطتك الجديدة في رحلة التعلّم الذاتي:\n${desc()}.\n\nافتح الرابط، ثم اضغط «اعتمد الخطة»:\n${L}`);
+  const L=link();$('see').href=L+'&see';$('wa').href='https://wa.me/?text='+encodeURIComponent(`السلام عليكم ${P.n.trim()}\n\nهذه خطتك الجديدة في رحلة التعلّم الذاتي:\n${desc()}.\n\nافتح الرابط، ثم اضغط «أوافق على الخطة»:\n${L}`);
   $('tpl').innerHTML=TPL.map((x,i)=>`<button type="button" data-t="${i}" aria-pressed="${P.t===i}"><b>${x[0]}</b><span class="m s">${x[1]}</span></button>`).join('');
   $('days').innerHTML=DAYS.map((x,i)=>`<button type="button" data-day="${i}" aria-pressed="${P.d.includes(i)}">${x}</button>`).join('')}
 function list(){$('list').innerHTML=LIST.length?'<p class="m s">أو اختر من متعلّميك:</p>'+LIST.map((x,i)=>`<div class="who"><button type="button" data-l="${i}">${esc(x.n)}<br><span class="m s">آخر خطة: ${x.q?nW(x.q):'مراجعة'}، ${esc(x.at)}</span></button><button type="button" data-x="${i}">${ASK===i?'تأكيد الحذف':'حذف'}</button></div>`).join(''):''}

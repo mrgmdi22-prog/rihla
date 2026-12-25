@@ -23,7 +23,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-acc]');if(!b)re
   lv();if(vs.length&&!inAcc().length)toast(`الصوت ${ACC==='UK'?'البريطاني':'الأمريكي'} غير متوفر في جهازك، فقد لا يتغيّر النطق`);if(b.dataset.t)speak([['F',b.dataset.t]],.85);else stop()});
 let run=0;function stop(){run++;if(synth)synth.cancel()}
 function speak(lines,rate,end){
-  if(!synth||!window.SpeechSynthesisUtterance){toast('الصوت غير متاح في هذا المتصفح');end&&end(false);return}
+  if(!synth||!window.SpeechSynthesisUtterance){toast('الصوت لا يعمل في هذا المتصفح');end&&end(false);return}
   stop();const id=run;lv();
   const V=inAcc(),L=ACC==='UK'?'en-GB':'en-US',f=V.find(v=>/female|samantha|zira|aria|jenny|karen/i.test(v.name))||V[0],m=V.find(v=>/\bmale|daniel|david|guy|alex|fred|aaron/i.test(v.name)&&v!==f)||V.find(v=>v!==f)||V[0];
   let i=0;(function nx(){if(id!==run)return;if(i>=lines.length){end&&end(true);return}
@@ -41,9 +41,9 @@ function steps(n){
   const d=DAYS[n-1],a=[];
   if(n>1)a.push({k:'rev',t:'مراجعة سريعة',d:n===6?'كلمات الأسبوع، وما أخطأت فيه أولاً':'كلمات من الأيام السابقة',m:n===6?10:4});
   if(d.words)a.push({k:'words',t:'8 كلمات جديدة',d:'اسمعها وافهمها ثم اختبر نفسك',m:8});
-  if(BASE[n]&&S.track!=='step')a.push({k:'base',t:'تأسيس: '+BASE[n].t,d:'شرح مبسّط و4 أسئلة',m:10});
-  if(d.lesson)a.push({k:'grammar',t:'ستيب: '+d.lesson.t,d:'القاعدة وحيلها و4 أسئلة',m:10});
-  a.push({k:'skill',t:d.skill.t,d:d.skill.qs.length+' أسئلة على نمط الاختبار',m:8});
+  if(BASE[n]&&S.track!=='step')a.push({k:'base',t:'تأسيس: '+BASE[n].t,d:'شرح سهل و4 أسئلة',m:10});
+  if(d.lesson)a.push({k:'grammar',t:'ستيب: '+d.lesson.t,d:'القاعدة وأخطاؤها الشائعة و4 أسئلة',m:10});
+  a.push({k:'skill',t:d.skill.t,d:d.skill.qs.length+' أسئلة تشبه أسئلة الاختبار',m:8});
   return a}
 const sd=(n,k)=>!!(S.steps[n]&&S.steps[n][k]);
 const dayDone=n=>!!S.done[n];
@@ -52,8 +52,8 @@ function finish(n,k){(S.steps[n]=S.steps[n]||{})[k]=1;if(steps(n).every(x=>sd(n,
 function add(k,ok){const s=S.sc[k]=S.sc[k]||[0,0];s[1]++;if(ok)s[0]++}
 
 const HERO=p=>`<svg viewBox="0 0 360 200" role="img" aria-label="شجرة تنمو مع تقدمك"><defs>${ART.SKY('k')}</defs><rect width="360" height="200" fill="url(#k)"/>${ART.sun(78,74-p*18,20)}${ART.cloud(140,48,.9)}${ART.cloud(18,34,.6)}<path d="M0 134Q70 100 150 124T360 112V200H0Z" fill="#BFE3B4"/>${ART.bush(30,132,.55)}<path d="M0 156Q90 130 190 150T360 140V200H0Z" fill="#93CF97"/>${ART.small(150,150,.75)}<path d="M0 176Q130 158 240 170T360 166V200H0Z" fill="#63B57A"/><path d="M60 200C110 188 170 188 158 176 150 168 118 166 92 158 124 160 170 162 176 174 184 190 130 192 118 200z" fill="#FFF1C9"/>${ART.tree(268,178,p,.95)}${ART.flower(206,184,1)}${ART.flower(330,184,1.1)}${ART.flower(28,184,1,'#FFE08A')}</svg>`;
-const planCard=()=>`<section class="card"><h2>خطة الأسابيع الثمانية</h2><div>${PLAN.map(w=>`<div class="wk"><b>${w.w}</b><div><h3>${w.t} ${w.w===1?'<span class="tag">مجاني ومتاح الآن</span>':''}</h3><p class="s"><b>التأسيس:</b> ${mix(w.b)}</p><p class="s"><b>ستيب:</b> ${mix(w.d)}</p></div></div>`).join('')}</div><p class="m s">الأسابيع من 2 إلى 8 قيد الإعداد.</p></section>`;
-const NOTE='<p class="m s">رحلة تعليمية مستقلة، ولا تتبع هيئة تقويم التعليم والتدريب. الأسئلة أصلية وليست من أسئلة الاختبار.</p>';
+const planCard=()=>`<section class="card"><h2>خطة الأسابيع الثمانية</h2><div>${PLAN.map(w=>`<div class="wk"><b>${w.w}</b><div><h3>${w.t} ${w.w===1?'<span class="tag">مجاني ومتاح الآن</span>':''}</h3><p class="s"><b>التأسيس:</b> ${mix(w.b)}</p><p class="s"><b>ستيب:</b> ${mix(w.d)}</p></div></div>`).join('')}</div><p class="m s">نجهّز الآن الأسابيع من 2 إلى 8.</p></section>`;
+const NOTE='<p class="m s">هذه الرحلة ليست تابعة لهيئة تقويم التعليم والتدريب. وأسئلتها من إعدادنا، وليست من أسئلة الاختبار نفسه.</p>';
 
 function home(){
   if(!S.track)return start();
@@ -61,20 +61,20 @@ function home(){
   for(let n=1;n<7;n++)if(S.steps[n]&&!S.done[n]&&steps(n).every(x=>sd(n,x.k))){S.done[n]=new Date().toISOString().slice(0,10);save()}
   const dn=Object.keys(S.done).length,nx=nextDay();
   show(`<section class="card hero">${HERO(dn/7)}<div><div class="chips"><span class="chip">الأسبوع الأول</span><span class="chip y">${dn} من 7 أيام</span></div><h1>${nx?(dn?'أهلاً بعودتك':'رحلتك جاهزة'):'أكملت الأسبوع الأول'}</h1><div class="bar" role="progressbar" aria-label="تقدمك" aria-valuenow="${dn}" aria-valuemax="7"><i style="width:${dn/7*100}%"></i></div>${nx?`<button class="b w" data-d="${nx}">${sdAny(nx)?'أكمل':'ابدأ'} اليوم ${DN[nx-1]}</button>`:`<button class="b w" id="res">اعرض نتيجتي</button>`}</div></section>
-  <section class="card"><h2>أيام الأسبوع</h2>${[1,2,3,4,5,6,7].map(n=>{const ok=dayDone(n),open=ok||n===nx,t=n===7?'اختبار الأسبوع':DAYS[n-1].t;return`<button class="day ${ok?'ok':n===nx?'now':''}" data-d="${n}" ${open?'':'disabled'}><i>${n}</i><span><b>${t}</b><small>${steps(n).reduce((a,x)=>a+x.m,0)} دقيقة تقريباً</small></span><em>${ok?'تمّ':n===nx?'اليوم':'لاحقاً'}</em></button>`}).join('')}<p class="m s">يوم واحد كل يوم أثبت للحفظ من إنهاء الأيام دفعة واحدة.</p></section>
+  <section class="card"><h2>أيام الأسبوع</h2>${[1,2,3,4,5,6,7].map(n=>{const ok=dayDone(n),open=ok||n===nx,t=n===7?'اختبار الأسبوع':DAYS[n-1].t;return`<button class="day ${ok?'ok':n===nx?'now':''}" data-d="${n}" ${open?'':'disabled'}><i>${n}</i><span><b>${t}</b><small>${steps(n).reduce((a,x)=>a+x.m,0)} دقيقة تقريباً</small></span><em>${ok?'تمّ':n===nx?'اليوم':'لاحقاً'}</em></button>`}).join('')}<p class="m s">ادرس يوماً واحداً كل يوم، فهذا يساعدك على الحفظ أكثر من إنهاء الأيام كلها مرة واحدة.</p></section>
   ${remind()}
   ${planCard()}
-  <details class="card"><summary>الإعدادات والنسخة الاحتياطية</summary><div style="display:flex;flex-direction:column;gap:12px;padding-top:12px"><p class="s">مسارك الآن: <b>${S.track==='both'?'تأسيس مع ستيب':'ستيب مباشرة'}</b></p><button class="b l" id="sw">${S.track==='both'?'اجعله ستيب مباشرة':'أضف دروس التأسيس'}</button><p class="m s">تقدمك محفوظ في هذا المتصفح وحده. احفظ نسخة منه لتستعيده على جهاز آخر.</p><div class="row"><button class="b l" id="bk">احفظ نسخة</button><label class="b l" for="rs">استعد نسخة<input type="file" id="rs" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></div></details>${NOTE}`);
+  <details class="card"><summary>الإعدادات والنسخة الاحتياطية</summary><div style="display:flex;flex-direction:column;gap:12px;padding-top:12px"><p class="s">طريقتك الآن: <b>${S.track==='both'?'تأسيس مع ستيب':'ستيب مباشرة'}</b></p><button class="b l" id="sw">${S.track==='both'?'اجعله ستيب مباشرة':'أضف دروس التأسيس'}</button><p class="m s">تقدمك محفوظ في هذا المتصفح وحده. إن أردت نقله إلى جهاز آخر، فاحفظ نسخة منه هنا، ثم افتحها هناك.</p><div class="row"><button class="b l" id="bk">احفظ نسخة</button><label class="b l" for="rs">افتح نسخة<input type="file" id="rs" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div></div></details>${NOTE}`);
   on('[data-d]',b=>day(+b.dataset.d));on('#res',()=>result());bindRemind();
-  on('#sw',()=>{S.track=S.track==='both'?'step':'both';save();home();toast('تغيّر مسارك')});
+  on('#sw',()=>{S.track=S.track==='both'?'step':'both';save();home();toast('تغيّرت طريقتك')});
   on('#bk',()=>dl('rihla-step-backup.json',JSON.stringify(S),'application/json'));
-  const f=document.getElementById('rs');f.onchange=async()=>{try{const x=JSON.parse(await f.files[0].text());if(x.v!==1||!x.steps||!x.done)throw 0;S=Object.assign(blank(),x);save();home();toast('استُعيد تقدمك')}catch(e){toast('هذا الملف ليس نسخة من رحلة ستيب')}};
+  const f=document.getElementById('rs');f.onchange=async()=>{try{const x=JSON.parse(await f.files[0].text());if(x.v!==1||!x.steps||!x.done)throw 0;S=Object.assign(blank(),x);save();home();toast('رجع تقدمك كما كان')}catch(e){toast('هذا الملف ليس نسخة من رحلة ستيب')}};
 }
 const sdAny=n=>steps(n).some(x=>sd(n,x.k));
 
 function start(){let tr='both';
-  show(`<section class="card hero">${HERO(.8)}<div><div class="chips"><span class="chip">8 أسابيع</span><span class="chip">نحو 40 دقيقة في اليوم</span><span class="chip y">الأسبوع الأول مجاني</span></div><h1>أسِّس إنجليزيتك واستعد لستيب في رحلة واحدة</h1><p>كل يوم درس تأسيس بسيط، ثم تدريب ستيب مبني عليه. وكل سؤال يشرح لك لماذا الصحيح صحيح، ولماذا كل خيار آخر خطأ.</p></div></section>
-  <section class="card"><h2>من أين تبدأ؟</h2><div class="two"><button class="pick" data-t="both" aria-pressed="true"><b>تأسيس مع ستيب</b><span>أحتاج إلى بناء الأساس أولاً. نحو 40 دقيقة.</span></button><button class="pick" data-t="step" aria-pressed="false"><b>ستيب مباشرة</b><span>أساسي جيد وأريد التدريب. نحو 30 دقيقة.</span></button></div><p class="m s">لست متأكداً؟ اختر الأول، ويمكنك التغيير في أي وقت.</p><button class="b w" id="go">ابدأ مجاناً</button></section>${planCard()}${NOTE}`);
+  show(`<section class="card hero">${HERO(.8)}<div><div class="chips"><span class="chip">8 أسابيع</span><span class="chip">نحو 40 دقيقة في اليوم</span><span class="chip y">الأسبوع الأول مجاني</span></div><h1>تعلّم الأساسيات واستعد لاختبار ستيب</h1><p>كل يوم درس سهل في الأساسيات، ثم تدريب على أسئلة تشبه ستيب. وبعد كل سؤال نشرح لك لماذا هذا الجواب صحيح، ولماذا الخيارات الأخرى خطأ.</p></div></section>
+  <section class="card"><h2>من أين تبدأ؟</h2><div class="two"><button class="pick" data-t="both" aria-pressed="true"><b>تأسيس مع ستيب</b><span>أريد أن أتعلّم الأساسيات أولاً. نحو 40 دقيقة.</span></button><button class="pick" data-t="step" aria-pressed="false"><b>ستيب مباشرة</b><span>أعرف الأساسيات وأريد التدريب. نحو 30 دقيقة.</span></button></div><p class="m s">لست متأكداً؟ اختر الأول، ويمكنك التغيير في أي وقت.</p><button class="b w" id="go">ابدأ مجاناً</button></section>${planCard()}${NOTE}`);
   on('.pick',b=>{tr=b.dataset.t;app.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   on('#go',()=>{S.track=tr;save();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}home()});
 }
@@ -116,13 +116,13 @@ function skill(K,n,end){show(`<span class="tag">ستيب · ${SK[K.k]}</span><h1
 
 /* ---------- الأسئلة ---------- */
 const media=(o,open)=>(o.text?`<section class="card"><div class="pass en">${esc(o.text)}</div></section>`:'')+(o.audio?`<section class="card"><h2>استمع ثم أجب</h2><div class="row"><button class="b" data-a=".9">تشغيل</button><button class="b l" data-a=".6">🐢 ببطء</button><button class="b l" id="st">إيقاف</button></div><div class="sr"><p class="s" style="flex:1">لهجة النطق</p>${acc()}</div><p class="m s">الصوت من جهازك، فقد يختلف من جوال إلى آخر.</p>${open?`<details open><summary>نص المقطع</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`:`<details><summary>لا يعمل الصوت؟ اقرأ النص</summary><div class="pass en">${o.audio.map(l=>esc(l[1])).join('\n')}</div></details>`}</section>`:'');
-const bindMedia=o=>{if(!o.audio)return;on('[data-a]',b=>speak(o.audio,+b.dataset.a,ok=>{if(ok===false)toast('تعذّر الصوت. اقرأ النص بدلاً منه')}));on('#st',stop)};
+const bindMedia=o=>{if(!o.audio)return;on('[data-a]',b=>speak(o.audio,+b.dataset.a,ok=>{if(ok===false)toast('لم يعمل الصوت. اقرأ النص بدلاً منه')}));on('#st',stop)};
 const qHead=q=>`<p class="q ${q.ar?'':'en'}">${esc(q.q)}</p>${q.tr?`<p class="m s">${mix(q.tr)}</p>`:''}${q.say?`<div class="sr"><button class="b l" id="say">اسمع الكلمة</button>${turtle(q.q)}${acc(q.q)}</div>`:''}`;
 /* الجملة الصحيحة كاملة بعد الحل: [قبل الكلمة، الكلمة، بعدها]، أو null إن لم يكن في السؤال جملة */
 function whole(q){const c=q.o[0][0];if(/^Which sentence/.test(q.q))return['',c,''];if(q.w||!q.q.includes('___')||/^The word "/.test(q.q))return null;const p=q.q.replace(/^Choose the best word:\s*/,'').split('___');return[p[0],c,p.slice(1).join('')]}
 function reader(q){const w=whole(q);if(!w)return'';const t=esc(w.join(''));
   return`<div class="read"><p class="en">${esc(w[0])}<b>${esc(w[1])}</b>${esc(w[2])}</p><div class="row"><button class="b" data-read="${t}" data-r=".85">اسمع الجملة</button>${turtle(w.join(''))}</div><div class="sr"><p class="s" style="flex:1">اقرأها بصوتك بعد السماع.</p>${acc(w.join(''))}</div></div>`}
-app.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(b)speak([['F',b.dataset.read]],+b.dataset.r,ok=>{if(ok===false)toast('تعذّر الصوت في هذا المتصفح')})});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-read]');if(b)speak([['F',b.dataset.read]],+b.dataset.r,ok=>{if(ok===false)toast('الصوت لا يعمل في هذا المتصفح')})});
 function explain(q,ch){const ok=ch===q.o[0],lab=o=>/[A-Za-z]/.test(o[0])||/^\d/.test(o[0])?`<bdi class="e" dir="ltr">${esc(o[0])}</bdi>`:esc(o[0]);
   return`<div class="why" role="status"><p><b class="${ok?'k':'n'}">${ok?'إجابة صحيحة':ch?'إجابة غير صحيحة':'لم تجب'}</b></p>${reader(q)}<p><b class="k">الصحيح: ${lab(q.o[0])}</b><br>${mix(q.o[0][1])}</p>${q.o.slice(1).map(o=>`<p><b>${o===ch?'اختيارك: ':''}${lab(o)}</b><br>${mix(o[1])}</p>`).join('')}</div>`}
 function quiz(title,qs,o){let L=qs.map(q=>({q,first:1})),i=0,right=0;
@@ -149,9 +149,9 @@ function test(){
       S.test={by,score:Q.filter(x=>x.ch===x.q.o[0]).length,total:Q.length,wrong:Q.filter(x=>x.ch!==x.q.o[0]).map(x=>({q:x.q,c:x.q.o.indexOf(x.ch)}))};finish(7,'test');result()}else r()})})()}
 function result(){const T=S.test;if(!T)return home();const ks=Object.keys(SK).filter(k=>T.by[k]),wk=ks.slice().sort((a,b)=>T.by[a][0]/T.by[a][1]-T.by[b][0]/T.by[b][1])[0],full=T.score===T.total;
   const msg=encodeURIComponent(`السلام عليكم أستاذ أحمد، أكملت الأسبوع الأول من رحلة ستيب.\nنتيجتي: ${T.score} من ${T.total}\nأرغب في بقية الرحلة، أخبرني عند توفرها.`);
-  show(`<section class="card hero">${HERO(1)}<div style="text-align:center"><h1>أكملت الأسبوع الأول</h1><p style="font-size:1.4rem">نتيجتك <b>${T.score}</b> من <b>${T.total}</b></p><p class="m s">هذه نتيجة تدريب على ما تعلمته هذا الأسبوع، وليست تقديراً لدرجتك في ستيب.</p></div></section>
+  show(`<section class="card hero">${HERO(1)}<div style="text-align:center"><h1>أكملت الأسبوع الأول</h1><p style="font-size:1.4rem">نتيجتك <b>${T.score}</b> من <b>${T.total}</b></p><p class="m s">هذه نتيجة تدريبك على دروس هذا الأسبوع، ولا تعني درجتك في اختبار ستيب.</p></div></section>
   <section class="card"><h2>مهاراتك</h2>${ks.map(k=>`<div class="sk"><b class="s">${SK[k]}</b><div class="bar"><i style="width:${T.by[k][0]/T.by[k][1]*100}%"></i></div><span class="s"><bdi dir="ltr">${T.by[k][0]}/${T.by[k][1]}</bdi></span></div>`).join('')}<p class="tip">${full?'أجبت عن كل الأسئلة. حافظ على مستواك بإعادة الاختبار بعد أيام.':`ابدأ بتقوية <b>${SK[wk]}</b>، فهي الأقل في نتيجتك. راجع أخطاءك في هذه الصفحة، ثم أعد الاختبار.`}</p></section>
-  <section class="card" style="background:var(--gold2)"><h2>هل تريد بقية الرحلة؟</h2><p>الأسابيع السبعة الباقية قيد الإعداد. أرسل لي رسالة لأخبرك عند توفرها، واكتب فيها ما أعجبك وما صعب عليك.</p><a class="b w" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">أخبرني عند توفر البقية</a></section>
+  <section class="card" style="background:var(--gold2)"><h2>هل تريد بقية الرحلة؟</h2><p>أجهّز الآن الأسابيع السبعة الباقية. أرسل لي رسالة لأخبرك عندما تجهز، واكتب فيها ما أعجبك وما صعب عليك.</p><a class="b w" href="https://wa.me/${WA}?text=${msg}" target="_blank" rel="noopener">أخبرني عند توفر البقية</a></section>
   ${T.wrong.length?`<section class="card"><h2>راجع أخطاءك (${T.wrong.length})</h2>${T.wrong.map(x=>`<details><summary><bdi class="e" dir="auto">${esc(x.q.q)}</bdi></summary>${explain(x.q,x.c<0?null:x.q.o[x.c])}</details>`).join('')}</section>`:''}
   <div class="row"><button class="b l" id="h">الرئيسية</button><button class="b l" id="ag">أعد الاختبار</button></div>`);
   on('#h',home);on('#ag',test)}
