@@ -1,0 +1,11 @@
+{
+  "appId": "com.ahmedchoices.rihla.trial",
+  "appName": "رحلتي",
+  "webDir": "www",
+  "backgroundColor": "#F4F9F1",
+  "server": { "androidScheme": "https" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "LIGHT" },
+    "LocalNotifications": { "smallIcon": "ic_stat_rihla", "iconColor": "#1F7547" }
+  }
+}

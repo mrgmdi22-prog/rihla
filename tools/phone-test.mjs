@@ -1,0 +1,32 @@
+// يثبّت التطبيق على جوال افتراضي ويجرّب التنبيه والتقويم والروابط: node tools/phone-test.mjs app.apk out
+import {execFileSync as X} from 'node:child_process';import {writeFileSync as W} from 'node:fs';
+const [,,apk,out]=process.argv,ID='com.ahmedchoices.rihla.trial';
+const adb=(...a)=>X('adb',a,{encoding:'utf8',maxBuffer:5e7}),sh=c=>adb('shell',c),wait=s=>new Promise(r=>setTimeout(r,s*1000));
+let n=0;const shot=k=>W(`${out}/phone-${String(++n).padStart(2,'0')}-${k}.png`,X('adb',['exec-out','screencap','-p'],{maxBuffer:5e7}));
+const step=async(k,f)=>{try{console.log(k,'=>',JSON.stringify(await f()))}catch(e){console.log(k,'=> FAILED',String(e.message||e).slice(0,400))}};
+let ws,q=new Map(),id=0;
+async function attach(){const pid=sh(`pidof ${ID}`).trim();adb('forward','tcp:9222',`localabstract:webview_devtools_remote_${pid}`);
+  for(let i=0;i<20;i++){try{const l=await(await fetch('http://127.0.0.1:9222/json')).json(),p=l.find(x=>x.url.startsWith('https://localhost'));if(p){ws=new WebSocket(p.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});ws.onmessage=m=>{const d=JSON.parse(m.data);q.get(d.id)?.(d)};return p.url}}catch(e){}await wait(1)}throw Error('no page')}
+const ev=e=>new Promise((r,j)=>{const i=++id;q.set(i,d=>d.result?.exceptionDetails?j(Error(d.result.exceptionDetails.exception?.description||'js')):r(d.result?.result?.value));ws.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:e,awaitPromise:true,returnByValue:true,userGesture:true}}));setTimeout(()=>j(Error('timeout')),15000)});
+const top=()=>sh('dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity"').trim().slice(0,160);
+adb('install','-r',apk);sh('input keyevent 82');
+sh(`am start -W -n ${ID}/.MainActivity`);await wait(12);shot('welcome');
+await step('page',attach);
+await step('native',()=>ev(`[!!window.NATIVE,navigator.userAgent.match(/Chrome\\/[\\d.]+/)[0],getComputedStyle(document.getElementById('app')).height,innerWidth,innerHeight]`));
+await step('fonts',()=>ev(`document.fonts.ready.then(()=>[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family))`));
+await step('start journey',async()=>{await ev(`(async()=>{const c=a=>document.querySelector('[data-act="'+a+'"]').click(),w=()=>new Promise(r=>setTimeout(r,400));c('obnext');await w();c('obskip');await w();document.getElementById('u-name').value='سالم';for(let i=0;i<4;i++){c('obnext');await w()}return 1})()`);await wait(6);shot('permission');return sh(`dumpsys package ${ID} | grep POST_NOTIFICATIONS`).trim()});
+await step('allow',async()=>{sh('uiautomator dump /sdcard/u.xml');const x=sh('cat /sdcard/u.xml'),m=x.match(/permission_allow_button"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);if(!m)throw Error('no permission dialog');sh(`input tap ${(+m[1]+ +m[3])/2} ${(+m[2]+ +m[4])/2}`);await wait(4);shot('today');return ev(`Promise.all([localStorage.getItem('rihla-reminders'),NATIVE.LN.getPending().then(r=>r.notifications.length)])`)});
+await step('alarms',()=>sh(`dumpsys alarm | grep -c "${ID}" || true`).trim());
+await step('voices',()=>ev(`[speechSynthesis.getVoices().length,[...new Set(speechSynthesis.getVoices().map(v=>v.lang))].filter(x=>/^en/.test(x))]`));
+await step('speak',()=>ev(`new Promise(r=>{const u=new SpeechSynthesisUtterance('water');u.lang='en-GB';u.rate=.5;const t=Date.now();u.onend=()=>r('spoke '+(Date.now()-t)+'ms');u.onerror=e=>r('error '+(e&&e.message));speechSynthesis.speak(u)})`));
+await step('reminder in 10 s, app closed',async()=>{await ev(`ACT.remtest()`);await wait(1);sh('input keyevent 3');for(let i=0;i<24;i++){await wait(5);const s=sh(`dumpsys notification --noredact | grep -A40 "pkg=${ID}" | grep -E "android.title|android.text" || true`).trim();if(s){sh('cmd statusbar expand-notifications');await wait(3);shot('notification');sh('cmd statusbar collapse');return[(i+1)*5+'s',s.slice(0,300)]}}throw Error('never arrived')});
+await step('back in app',async()=>{sh(`am start -W -n ${ID}/.MainActivity`);await wait(3);return ev(`[TAB,SUB]`)});
+await step('reminder page',async()=>{await ev(`TAB='more';SUB='remind';render();1`);await wait(1);shot('reminders');return 1});
+await step('calendar',async()=>{await ev(`ACT.cal()`);await wait(6);const t=top();shot('calendar');sh(`am start -W -n ${ID}/.MainActivity`);await wait(2);return t});
+await step('plan link',async()=>{const o={i:'z1',n:'سالم',q:5,d:[0,2],m:15,w:2,x:[],h:0,k:1,g:'مرحباً يا سالم',u:''},p=Buffer.from(JSON.stringify(o)).toString('base64url');sh(`am start -W -a android.intent.action.VIEW -d 'https://rihla.ahmedchoices.com/#p=${p}' ${ID}`);await wait(4);shot('plan');return ev(`[dlg.open,CP&&CP.q]`)});
+await step('back closes sheet',async()=>{sh('input keyevent 4');await wait(1);return ev(`[dlg.open,TAB,SUB]`)});
+await step('step journey',async()=>{await ev(`location.href='step/index.html';1`);await wait(4);ws.close();const u=await attach();shot('step');sh('input keyevent 4');await wait(3);ws.close();return[u,await attach()]});
+await step('data kept after restart',async()=>{ws.close();sh(`am force-stop ${ID}`);sh(`am start -W -n ${ID}/.MainActivity`);await wait(8);await attach();shot('restart');return ev(`[S.profile.name,S.words.length,localStorage.getItem('rihla-reminders')]`)});
+await step('crashes',()=>sh(`logcat -d -b crash | grep -c "${ID}" || true`).trim());
+await step('js errors',()=>sh(`logcat -d | grep -E " E Capacitor" | tail -8 || true`).trim());
+process.exit(0);
